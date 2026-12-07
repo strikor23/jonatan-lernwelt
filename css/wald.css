@@ -1,0 +1,291 @@
+/* Welt „Die Chroniken von Aurelion“ (Wald). Greift nur, wenn <html data-world="wald">.
+   VOICE: eine aufgeschlagene Graphic-Novel-Seite bei Mondlicht im uralten Wald, mutig und ernst, nie niedlich
+   PICTURE: gemalte Bilder mit Tuschekontur (Kater, Wald, Eule, Dornen-Wirrwarr, Waldkarte, Krallenhieb) aus img/wald/
+   COLOUR and TYPE: Waldnacht, Glut-Orange für den Helden, Smaragd für richtig, Gold nur für die Hauptaktion;
+                    Grenze Gotisch (Überschriften) + Alegreya Sans SC (Knöpfe, Etiketten) + Lexend (Lesetext)
+   LAYOUT: Tusche-Panels über dem Wald, Tagesquest als Pfad, im Spiel Aufgabe links, Kater mit Sprechblase rechts */
+:root[data-world=wald]{color-scheme:dark;
+  --night:#0b1410;--moss:#2f5d3a;--ember:#ff7a1a;--emerald:#36f08a;--gold:#ffd25a;--moon:#cfe3ff;--parch:#f3ead8;--inkk:#060b08;--coral:#ff6b57;--thorn:#d9e05a;
+  --acc:#ff7a1a!important;--bg:#0b1410;--pa:#12221a;--ink:#f1ecdf;--mut:#a3b5a8;--ln:#2d4a3a;--soft:#0e1a14;--tone:rgba(255,255,255,.05);
+  --red:#ff6b57;--yel:#ffd25a;--grn:#36f08a;--blu:#ffd25a;
+  --f-display:"Grenze Gotisch",Georgia,serif;--f-ui:"Alegreya Sans SC","Trebuchet MS",sans-serif;--f-body:"Lexend",system-ui,sans-serif;
+  --ease-snap:cubic-bezier(.2,1.4,.4,1);
+  --leaf:6px 18px 6px 18px}
+
+/* Kulisse: der Wald bei Mondlicht hinter allem, links dunkler für Text */
+[data-world=wald] body{background:var(--night);background-image:none;font-size:17px}
+[data-world=wald] body::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--night) url(../img/wald/wald.webp) 70% 40%/cover no-repeat;filter:brightness(.55) saturate(.95);transform:scale(1.03)}
+[data-world=wald] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(2px 2px at 18% 62%,rgba(255,210,90,.9),transparent 60%),radial-gradient(2px 2px at 74% 30%,rgba(54,240,138,.8),transparent 60%),radial-gradient(1.5px 1.5px at 56% 78%,rgba(255,210,90,.8),transparent 60%),radial-gradient(2px 2px at 88% 66%,rgba(54,240,138,.7),transparent 60%),
+    linear-gradient(90deg,rgba(11,20,16,.94),rgba(11,20,16,.6) 52%,rgba(11,20,16,.35)),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.6),transparent 60%);
+  animation:w-flies 9s ease-in-out infinite alternate}
+[data-world=wald] .wrap{max-width:1280px;padding-inline:max(3vw,16px)}
+
+/* Schrift */
+[data-world=wald] :is(h1,h2,h3,.dg){font-family:var(--f-display);font-weight:800;letter-spacing:.3px;color:var(--parch)}
+[data-world=wald] h2{font-size:clamp(34px,4.4vw,48px);line-height:1}
+[data-world=wald] h3{font-size:27px;line-height:1.05}
+[data-world=wald] :is(.chip,.pill,.tag,.hud,.titles button,kbd,.w-ui){font-family:var(--f-ui)}
+
+/* Panels: Tusche-Rahmen mit Mondlicht-Kante, harter Schatten wie im Comic */
+[data-world=wald] .pn{background:rgba(14,26,20,.9);border:2px solid var(--inkk);border-radius:4px;box-shadow:inset 0 0 0 1px rgba(207,227,255,.14),6px 6px 0 rgba(0,0,0,.45);display:flow-root}
+[data-world=wald] .story{border-left:5px solid var(--ember);max-width:1000px}
+[data-world=wald] .story .who{font:800 14px var(--f-ui);letter-spacing:2px;color:var(--ember)}
+[data-world=wald] .story p{color:#dde3d6}
+[data-world=wald] .mut{color:var(--mut)}
+
+/* Knöpfe: Blattform, Hauptaktion gold mit Tuschekante */
+[data-world=wald] .btn{font:800 18px var(--f-ui);letter-spacing:.8px;min-height:54px;padding:10px 24px;border:2px solid var(--ln);border-radius:var(--leaf);background:rgba(9,17,13,.75);color:var(--ink);box-shadow:none;
+  transition:transform .15s var(--ease-snap),border-color .15s,color .15s,box-shadow .15s}
+[data-world=wald] .btn:hover{transform:translateY(-2px);box-shadow:0 4px 0 rgba(0,0,0,.5);border-color:var(--ember);color:var(--parch)}
+[data-world=wald] .btn:active{transform:translateY(1px) scale(.98);box-shadow:none}
+[data-world=wald] .btn.red{background:var(--gold);color:var(--inkk);border-color:var(--inkk);box-shadow:3px 3px 0 var(--inkk)}
+[data-world=wald] .btn.red:hover{color:var(--inkk);box-shadow:5px 5px 0 var(--inkk),0 0 22px rgba(255,210,90,.35)}
+[data-world=wald] .btn.blk{background:var(--emerald);color:var(--inkk);border-color:var(--inkk)}
+[data-world=wald] .btn.blk:hover{color:var(--inkk)}
+[data-world=wald] .btn small{font:800 12px var(--f-ui);border-radius:4px;opacity:.8}
+[data-world=wald] .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[data-world=wald] :is(.btn.red,.btn.blk):focus-visible{outline:3px solid var(--parch);outline-offset:2px}
+[data-world=wald] .skip{min-height:42px;padding:6px 16px;font-size:14px}
+[data-world=wald] .linkbtn{color:var(--mut);font-family:var(--f-ui)}
+
+/* Kleinteile */
+[data-world=wald] :is(.chip,.pill){border:1px solid var(--ln);border-radius:4px 10px 4px 10px;background:rgba(9,17,13,.7);color:var(--ink);font-weight:700}
+[data-world=wald] .combo{background:var(--gold);color:var(--inkk);border-color:var(--inkk)}
+[data-world=wald] .pill.ok{background:var(--emerald);color:var(--inkk);border-color:var(--emerald)}
+[data-world=wald] .tag{background:var(--ln);color:var(--ink)}
+[data-world=wald] .tag.meth{background:var(--emerald);color:var(--inkk)}
+[data-world=wald] .titles button{border:1px solid var(--ln);border-radius:4px 10px 4px 10px;background:rgba(9,17,13,.7);color:var(--ink)}
+[data-world=wald] .titles button.on{background:var(--emerald);color:var(--inkk);border-color:var(--emerald)}
+[data-world=wald] .bar{border:1px solid var(--inkk);height:10px;background:#0a120d;border-radius:6px;overflow:hidden}
+[data-world=wald] .bar i{background:linear-gradient(90deg,var(--ember),var(--gold))}
+[data-world=wald] .gi{border:1px solid var(--ln)}
+[data-world=wald] .stars .on{color:var(--gold);text-shadow:0 0 10px rgba(255,210,90,.5)}
+[data-world=wald] .big{color:var(--gold);font-family:var(--f-display);font-weight:800}
+[data-world=wald] .res div{border:1px solid var(--ln);border-radius:4px;background:#0a140f;font:800 14px var(--f-ui);letter-spacing:.5px;color:var(--mut)}
+[data-world=wald] .res b{font:800 34px var(--f-display);color:var(--gold);letter-spacing:0}
+[data-world=wald] .ach{border:1px solid var(--ln);border-radius:4px;background:rgba(14,26,20,.9)}
+[data-world=wald] .ach b{font-family:var(--f-ui);font-weight:800;color:var(--ember)}
+[data-world=wald] .countdown{background:rgba(14,26,20,.92);color:var(--ink);border:2px solid var(--thorn);border-radius:4px;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+[data-world=wald] .countdown .big{color:var(--thorn)}
+[data-world=wald] .countdown>div{flex:1 1 190px!important}
+[data-world=wald] .countdown.vok{border-color:var(--emerald)}
+[data-world=wald] .countdown.vok .big{color:var(--emerald)}
+[data-world=wald] #toast{background:var(--parch);color:var(--inkk);border:2px solid var(--inkk);border-radius:14px;font-family:var(--f-body);font-weight:500}
+[data-world=wald] .mentor{background:rgba(9,17,13,.8);border-left:4px solid var(--ember)}
+[data-world=wald] .warn{border:2px solid var(--gold);background:rgba(43,38,16,.85)}
+[data-world=wald] .notice{background:var(--gold);color:var(--inkk);border:2px solid var(--inkk)}
+[data-world=wald] .field,[data-world=wald] .gate input{border:2px solid var(--ln);border-radius:4px;background:#09110d;color:var(--ink)}
+[data-world=wald] .field:focus{border-color:var(--ember);outline:none}
+[data-world=wald] .card{border:2px solid var(--inkk);background:rgba(14,26,20,.92);box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+[data-world=wald] .card .ch{border-bottom:1px solid var(--ln);border-top:4px solid var(--cc);background-color:color-mix(in srgb,var(--cc) 25%,#0b1410)}
+[data-world=wald] .card.sel{outline:3px solid var(--gold)}
+
+/* Spiel: ruhige Aufgabe, Effekte erst nach der Antwort */
+[data-world=wald] .hud{font-family:var(--f-ui);font-weight:800}
+[data-world=wald] .hud .lt{font:800 19px var(--f-ui);letter-spacing:.5px}
+[data-world=wald] .hud[style],[data-world=wald] .raidhud{background:rgba(14,26,20,.94)!important;color:var(--ink)!important;border:2px solid var(--thorn)!important;border-radius:4px}
+[data-world=wald] .bhp{border:1px solid var(--inkk);background:#0a120d;height:12px;border-radius:6px;overflow:hidden}
+[data-world=wald] .bhp i{background:var(--thorn)}
+[data-world=wald] .task{border-radius:4px}
+[data-world=wald] .task.boss{border-color:rgba(217,224,90,.7)}
+[data-world=wald] .task.example{border-style:dashed;border-color:var(--emerald)}
+[data-world=wald] .task .who{color:var(--ember);font-family:var(--f-ui);font-weight:800}
+[data-world=wald] .prm{font-size:21px;line-height:1.45}
+[data-world=wald] .inp{border:2px solid var(--ember);border-radius:4px;background:#09110d;color:var(--ink);box-shadow:0 0 0 4px rgba(255,122,26,.12)}
+[data-world=wald] .inp:focus{outline:none;box-shadow:0 0 0 4px rgba(255,122,26,.35)}
+[data-world=wald] .inp.bad{border-color:var(--coral);color:var(--coral);background:#24110d}
+[data-world=wald] .inp.good{border-color:var(--emerald);color:var(--emerald)}
+[data-world=wald] :is(.opt,.ck,.mi,.mc,.mk,.lvb,.tt,.st,.gap){border-width:2px;border-color:var(--ln);border-radius:4px;background:#09110d;color:var(--ink);box-shadow:none}
+[data-world=wald] :is(.opt,.ck,.mi,.mc,.mk,.lvb):hover{border-color:var(--ember);background:#0f1c15}
+[data-world=wald] .opt{font-family:var(--f-body);font-weight:700;transition:transform .12s var(--ease-snap),border-color .12s}
+[data-world=wald] .opt:hover{transform:translateY(-2px)}
+[data-world=wald] .opt.yes{background:var(--emerald);color:var(--inkk);border-color:var(--emerald)}
+[data-world=wald] .opt.no{border-color:var(--coral);color:var(--coral);opacity:.65}
+[data-world=wald] .opt.pre{outline:0;border-color:var(--gold);background:#2a2610;color:var(--gold)}
+[data-world=wald] :is(.mi.sel,.mc.sel,.mk.on,.slots .ck,.gap.fill,.st.on){background:var(--gold);color:var(--inkk);border-color:var(--gold)}
+[data-world=wald] .mk.yes{background:var(--emerald);color:var(--inkk);border-color:var(--emerald)}
+[data-world=wald] :is(.mk.no,.gap.bad){background:#24110d;border-color:var(--coral)}
+[data-world=wald] .gap.good{background:#0c2416;border-color:var(--emerald)}
+[data-world=wald] :is(.ck.sel,.gap.target){outline:3px solid var(--ember)}
+[data-world=wald] .slots{border:2px dashed var(--ln);background:rgba(9,17,13,.5)}
+[data-world=wald] .mv{background:var(--emerald);color:var(--inkk)}
+[data-world=wald] :is(.tbl th,.tbl td,.pt th,.pt td){border-width:1px;border-color:var(--ln)}
+[data-world=wald] :is(.tbl th,.pt th){background:#09110d;font-family:var(--f-ui)}
+[data-world=wald] .zk{background:var(--parch);color:var(--inkk);border:2px solid var(--inkk);border-radius:6px;box-shadow:inset 0 0 0 2px rgba(255,122,26,.35),4px 4px 0 rgba(0,0,0,.5);font-family:var(--f-display);font-size:38px}
+[data-world=wald] .stt td{font-size:clamp(22px,2.8vw,28px)}
+[data-world=wald] .zw{color:var(--parch)}
+[data-world=wald] .pt td.mk{background:var(--ember)}
+[data-world=wald] .st.to{background:var(--ember)}
+[data-world=wald] .wrong{border:1px solid var(--ln);background-color:#09110d;text-decoration-color:var(--coral)}
+[data-world=wald] .stg.act{border-left-color:var(--ember)}
+[data-world=wald] .stg.done{border-left-color:var(--emerald)}
+[data-world=wald] .ansl{background:#09110d;border:1px solid var(--ln);color:var(--gold)}
+[data-world=wald] svg .tk{stroke:var(--ink)}
+[data-world=wald] svg .lab{fill:var(--ink)}
+
+/* Rückmeldung: Treffer smaragd, Tipp und Lösungsweg kommen von der Eule */
+[data-world=wald] .fb{border:0;border-left:5px solid var(--c,var(--gold));border-radius:4px;background:rgba(9,17,13,.82);padding:16px 20px}
+[data-world=wald] .fb h3{font-size:26px;color:var(--c,var(--gold))}
+[data-world=wald] .fb.ok{--c:var(--emerald)}
+[data-world=wald] .fb.tip{--c:var(--gold)}
+[data-world=wald] .fb.sol{--c:var(--ember);border-width:0 0 0 5px}
+[data-world=wald] :is(.fb.tip,.fb.sol){padding-left:128px;min-height:124px}
+[data-world=wald] :is(.fb.tip,.fb.sol)::before{content:"";position:absolute;left:18px;top:18px;width:92px;height:92px;background:#0a140f url(../img/wald/eule-kopf.webp) center 20%/cover;border-radius:50%;border:2px solid var(--inkk);box-shadow:0 0 0 2px var(--c)}
+[data-world=wald] :is(.fb.tip,.fb.sol)>h3::before{content:"Die Eule";display:block;font:800 13px var(--f-ui);letter-spacing:1.5px;color:var(--mut);margin-bottom:2px}
+[data-world=wald] .ctrl{border:0;border-left:5px solid var(--gold);background:rgba(9,17,13,.82)}
+[data-world=wald] .ctrl h3{color:var(--gold)}
+
+/* Krallenhieb nach einem Treffer */
+[data-world=wald] #burst .bg{inset:auto;width:min(980px,110vw);aspect-ratio:1100/623;background:url(../img/wald/treffer.webp) center/contain no-repeat}
+[data-world=wald] #burst b{font:800 clamp(60px,10vw,124px)/.95 var(--f-display);color:var(--gold);-webkit-text-stroke:3px var(--inkk);paint-order:stroke fill;transform:rotate(-5deg);text-shadow:6px 6px 0 var(--inkk),0 0 30px rgba(255,122,26,.6)}
+[data-world=wald] #burst b small{font:800 clamp(18px,2.4vw,26px) var(--f-ui);color:var(--parch);-webkit-text-stroke:0;text-shadow:0 0 12px rgba(0,0,0,.9);letter-spacing:1px}
+
+/* Startseite: der Kater springt von rechts ins Bild */
+[data-world=wald] .w-home{position:relative;display:block;background:none;border:0;box-shadow:none;padding:0;overflow:visible;margin:0 0 10px;min-height:640px}
+.w-top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:2px 0 8px;position:relative;z-index:2}
+.w-brand{font:800 22px var(--f-display);color:var(--parch);margin-right:auto;letter-spacing:.5px}
+.w-brand::before{content:"";display:inline-block;width:12px;height:12px;margin-right:10px;border-radius:50% 0;background:var(--emerald);box-shadow:0 0 10px var(--emerald);vertical-align:2px}
+.w-art{position:absolute;right:-3%;top:58px;width:min(800px,64%);pointer-events:none;z-index:0;
+  -webkit-mask:radial-gradient(ellipse 75% 80% at 62% 42%,#000 62%,transparent 98%);mask:radial-gradient(ellipse 75% 80% at 62% 42%,#000 62%,transparent 98%)}
+.w-art img{width:100%;height:auto;display:block;filter:drop-shadow(0 0 1.5px var(--inkk)) drop-shadow(0 24px 40px rgba(0,0,0,.6));animation:w-leap .9s var(--ease-snap) both}
+.w-left{position:relative;z-index:1;max-width:560px;display:flex;flex-direction:column;gap:16px;padding:10px 0 24px}
+.w-tag{font:800 15px var(--f-ui);letter-spacing:2px;color:var(--mut);margin:0}
+[data-world=wald] .w-home .w-name{font:800 clamp(64px,8vw,108px)/.9 var(--f-display);margin:2px 0 6px;color:var(--parch);-webkit-text-stroke:2px var(--inkk);paint-order:stroke fill;text-shadow:5px 5px 0 var(--inkk),0 0 34px rgba(255,122,26,.35);overflow-wrap:anywhere}
+.w-rank{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.w-belt{--belt:#f4f1e8;position:relative;font:800 16px var(--f-ui);letter-spacing:.5px;color:var(--parch);padding:5px 14px 5px 46px;background:rgba(9,17,13,.85);border:2px solid var(--inkk);border-radius:4px}
+.w-belt::before{content:"";position:absolute;left:10px;top:50%;width:26px;height:10px;translate:0 -50%;background:var(--belt);border:1.5px solid var(--inkk);border-radius:2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.w-xp{width:min(240px,50vw);height:10px;background:#0a120d;border:1px solid var(--inkk);border-radius:6px;position:relative;overflow:hidden}
+.w-xp b{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--ember),var(--gold))}
+.w-xpn{color:var(--mut);font-size:14px;margin:0;flex-basis:100%}
+[data-world=wald] .w-left .countdown{margin:0;padding:10px 16px;gap:14px}
+[data-world=wald] .w-left .countdown .big{font-size:52px}
+.w-path{max-width:560px}
+.w-qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:800 15px var(--f-ui);letter-spacing:1px;color:var(--mut);margin-bottom:10px}
+.w-qhead b{color:var(--ember);font-size:17px}
+[data-world=wald] .w-path .quest{gap:10px;position:relative}
+[data-world=wald] .w-path .quest::before{content:"";position:absolute;left:31px;top:20px;bottom:20px;border-left:2px dashed rgba(207,227,255,.25)}
+[data-world=wald] .w-path .qr{--c:var(--moon);position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;text-align:left;color:var(--ink);
+  background:rgba(14,26,20,.9);border:2px solid var(--inkk);border-radius:4px 16px 4px 16px;padding:10px 18px 10px 12px;box-shadow:inset 0 0 0 1px rgba(207,227,255,.1);opacity:1;transition:transform .18s var(--ease-snap),border-color .18s,background .18s}
+[data-world=wald] .w-path .qr:hover,[data-world=wald] .w-path .qr:focus-visible{transform:translateX(8px);border-color:var(--c);outline:none}
+[data-world=wald] .w-path .qr:focus-visible{box-shadow:0 0 0 3px var(--gold)}
+[data-world=wald] .w-path .qr .qn{font:800 20px/1 var(--f-ui);width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--inkk);background:#1c2b22;color:var(--c);position:relative;z-index:1}
+[data-world=wald] .w-path .qr .qt b{display:block;font:800 19px/1.2 var(--f-ui);letter-spacing:.3px}
+[data-world=wald] .w-path .qr .qt span{color:var(--mut);font-size:14px}
+[data-world=wald] .w-path .qr .go{font:800 15px var(--f-ui);color:var(--c);white-space:nowrap}
+[data-world=wald] .w-path .qr.next{--c:var(--gold);background:linear-gradient(90deg,rgba(255,210,90,.16),rgba(14,26,20,.92) 60%);border-color:var(--gold);padding-block:16px}
+[data-world=wald] .w-path .qr.next .qt b{font-size:23px}
+[data-world=wald] .w-path .qr.next .qn{width:48px;height:48px;font-size:24px;background:var(--gold);color:var(--inkk)}
+[data-world=wald] .w-path .qr.done{--c:var(--emerald)}
+[data-world=wald] .w-path .qr.done .qn{background:#123222}
+[data-world=wald] .w-path .qr.done .qt b{color:var(--mut)}
+.w-done{font:800 16px var(--f-ui);color:var(--emerald);margin:10px 0 0}
+[data-world=wald] .w-menu{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+[data-world=wald] .w-menu .btn{width:auto;min-height:48px;font-size:15px;padding:8px 16px;background:rgba(9,17,13,.7)}
+[data-world=wald] .w-menu .btn[data-act=map]{background:var(--ember);color:var(--inkk);border-color:var(--inkk)}
+[data-world=wald] .story .w-mentor{float:right;width:min(220px,34%);height:auto;margin:-6px -6px 6px 18px;filter:drop-shadow(0 0 1.5px var(--inkk)) drop-shadow(0 10px 20px rgba(0,0,0,.5))}
+[data-world=wald] .story .w-boss{float:right;width:min(300px,42%);height:auto;margin:-10px -10px 6px 18px;filter:drop-shadow(0 0 18px rgba(217,224,90,.28));animation:w-sway 4s ease-in-out infinite}
+[data-world=wald] .story .w-face{float:right;width:min(170px,32%);height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 20%;margin:0 0 8px 18px;border:2px solid var(--inkk);border-radius:50%;box-shadow:0 0 0 3px var(--ember);background:#0a140f}
+[data-world=wald] .story .w-face.down{filter:grayscale(.8) brightness(.6) contrast(1.15);box-shadow:0 0 0 3px var(--thorn)}
+
+/* Waldkarte */
+.w-map{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:center}
+.w-mapbox{position:relative;width:100%;aspect-ratio:1408/768;animation:w-mapin .8s ease-out both}
+.w-mapfloat{position:absolute;inset:0}
+.w-mapfloat>img{width:100%;height:100%;display:block;border:3px solid var(--inkk);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(207,227,255,.2),8px 8px 0 rgba(0,0,0,.45)}
+.w-fog{position:absolute;border-radius:50%;pointer-events:none;-webkit-backdrop-filter:saturate(.1) brightness(.42) blur(1.5px);backdrop-filter:saturate(.1) brightness(.42) blur(1.5px);
+  -webkit-mask:radial-gradient(closest-side,#000 58%,transparent);mask:radial-gradient(closest-side,#000 58%,transparent)}
+.w-pin{--pc:var(--moon);position:absolute;left:var(--x);top:var(--y);width:max-content;display:flex;flex-direction:column;align-items:center;translate:-50% calc(-100% + 8px);
+  background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font-family:var(--f-ui);animation:w-pin-in .5s var(--ease-snap) both;animation-delay:var(--d,0s)}
+.w-pin .plate{display:grid;grid-template-columns:auto auto;column-gap:9px;align-items:center;text-align:left;background:rgba(9,17,13,.93);border:2px solid var(--pc);border-radius:4px 14px 4px 14px;padding:6px 14px 6px 10px;box-shadow:3px 3px 0 var(--inkk);transition:transform .18s var(--ease-snap),background .18s}
+.w-pin em{grid-row:1/3;font:800 20px/1 var(--f-ui);font-style:normal;color:var(--pc);white-space:nowrap}
+.w-pin b{font:800 16px/1.15 var(--f-display);letter-spacing:.3px;white-space:nowrap;color:var(--parch)}
+.w-pin small{font-size:12px;line-height:1.2;letter-spacing:.5px;color:var(--mut);white-space:nowrap}
+.w-pin .beam{width:2px;height:var(--bh,26px);background:linear-gradient(var(--pc),rgba(255,255,255,.1))}
+.w-pin .dot{width:14px;height:14px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 2px var(--inkk),0 0 16px 3px var(--pc);position:relative}
+.w-pin.now{--pc:var(--gold)}.w-pin.boss{--pc:var(--thorn)}
+.w-pin.right{align-items:flex-end;translate:calc(-100% + 13px) calc(-100% + 8px)}.w-pin.right .beam{margin-right:12px}.w-pin.right .dot{margin-right:6px}
+.w-pin.lock{--pc:#6f8577}.w-pin.lock .plate{background:rgba(9,17,13,.8)}.w-pin.lock b{color:var(--mut)}
+.w-pin.now .dot::after,.w-pin.boss .dot::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--pc);animation:w-ring 1.8s ease-out infinite}
+.w-pin:hover .plate,.w-pin:focus-visible .plate{transform:translateY(-4px);background:var(--pc)}
+.w-pin:hover :is(em,small,b),.w-pin:focus-visible :is(em,small,b){color:var(--inkk)}
+.w-pin:focus-visible{outline:none}
+.w-pin:focus-visible .plate{outline:3px solid var(--parch);outline-offset:2px}
+[data-world=wald] .w-panel{border-top:4px solid var(--gold);padding:22px;margin:0;display:flex;flex-direction:column;gap:12px}
+.w-panel h2{margin:0}
+.w-panel p{margin:0;color:#d5ddd0}
+.w-dtag{font:800 14px var(--f-ui);letter-spacing:2px;color:var(--gold)!important}
+.w-dr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:#09110d;border:2px solid var(--ln);border-radius:4px 14px 4px 14px;padding:11px 14px;min-height:56px;transition:transform .15s var(--ease-snap),border-color .15s}
+.w-dr .w-k{font:800 18px var(--f-ui);color:var(--ember);font-variant-numeric:tabular-nums}
+.w-dr b{display:block;font:800 17px var(--f-ui);letter-spacing:.3px}
+.w-dr small{color:var(--mut);font-size:13px}
+.w-dr .w-go{font:800 14px var(--f-ui);color:var(--ember);white-space:nowrap}
+.w-dr:hover,.w-dr:focus-visible{transform:translateX(6px);border-color:var(--ember);outline:none}
+.w-dr:focus-visible{box-shadow:0 0 0 3px var(--gold)}
+.w-dr.go{background:linear-gradient(90deg,rgba(255,210,90,.16),#09110d 70%);border-color:var(--gold)}
+.w-dr.go :is(.w-k,.w-go){color:var(--gold)}
+.w-foot{border-top:1px solid var(--ln);padding-top:12px;font:800 14px var(--f-ui);letter-spacing:.5px;color:var(--mut)!important}
+
+/* Kapitel: Endboss-Panel mit dem Dornen-Wirrwarr */
+[data-world=wald] .map .bossp{min-height:200px;border-color:var(--thorn);color:var(--ink);background-color:rgba(14,26,20,.94);
+  background-image:linear-gradient(90deg,rgba(14,26,20,.98) 50%,rgba(14,26,20,.1)),url(../img/wald/boss.webp);background-size:auto,300px auto;background-position:0 0,right 24px top 20%;background-repeat:no-repeat}
+[data-world=wald] .map .bossp h3{color:var(--thorn)}
+[data-world=wald] .bossp{background-color:rgba(14,26,20,.94);border-color:var(--thorn);color:var(--ink)}
+[data-world=wald] :is(.world,.isle){border:2px solid var(--inkk)}
+[data-world=wald] :is(.world,.isle) .wh{color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--wc) 38%,transparent),transparent 85%);border-bottom:1px solid var(--ln);border-left:5px solid var(--wc)}
+[data-world=wald] .isle.locked .wh{filter:none;background:#101c16;border-left-color:#6f8577;color:var(--mut)}
+
+/* Spiel: Kater rechts neben der Aufgabe, mit Sprechblase */
+.w-field{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:20px;align-items:start}
+.w-field>.task{margin:0}
+.w-side{display:flex;flex-direction:column;align-items:center;gap:16px;position:sticky;top:16px}
+.w-facebox{position:relative;width:200px;aspect-ratio:1;overflow:hidden;border:3px solid var(--inkk);border-radius:50%;background:radial-gradient(circle at 50% 40%,#21402c,#0a140f 70%);box-shadow:0 0 0 3px var(--ember),6px 6px 0 rgba(0,0,0,.45)}
+.w-facebox img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
+.w-facebox.boss{box-shadow:0 0 0 3px var(--thorn),6px 6px 0 rgba(0,0,0,.45)}
+.w-facebox.hit img{animation:w-hit .4s ease-out}
+.w-say{position:relative;font:500 16px/1.35 var(--f-body);background:var(--parch);color:var(--inkk);border:2px solid var(--inkk);border-radius:18px;padding:12px 16px;margin:0;box-shadow:4px 4px 0 rgba(0,0,0,.45);text-align:center}
+.w-say::before{content:"";position:absolute;left:50%;top:-13px;translate:-50% 0;border:12px solid transparent;border-top:0;border-bottom-color:var(--inkk)}
+.w-say::after{content:"";position:absolute;left:50%;top:-9px;translate:-50% 0;border:9px solid transparent;border-top:0;border-bottom-color:var(--parch)}
+
+@keyframes w-flies{0%{opacity:.85;transform:translateY(0)}100%{opacity:1;transform:translateY(-6px)}}
+@keyframes w-leap{0%{opacity:0;transform:translate(40px,10px) scale(.97)}100%{opacity:1;transform:none}}
+@keyframes w-rise{0%{opacity:0;transform:translateY(14px) scale(.97)}100%{opacity:1;transform:none}}
+@keyframes w-pin-in{0%{opacity:0;transform:translateY(-10px)}100%{opacity:1;transform:none}}
+@keyframes w-mapin{0%{opacity:0;transform:scale(.97)}100%{opacity:1;transform:none}}
+@keyframes w-ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@keyframes w-hit{0%{transform:translateX(-8px) rotate(-3deg)}40%{transform:translateX(6px) rotate(2deg)}100%{transform:none}}
+@keyframes w-sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.5deg) translateY(-3px)}}
+
+@media(max-width:1099px){
+  .w-map{grid-template-columns:1fr}
+  [data-world=wald] .w-panel{max-width:640px}
+  .w-art{width:min(700px,60%)}
+}
+@media(max-width:899px){
+  [data-world=wald] .w-home{display:flex;flex-direction:column;min-height:0}
+  .w-top{order:3;padding:0 0 10px}
+  .w-brand{display:none}
+  .w-art{position:relative;order:-1;right:auto;top:auto;width:100%;margin:-8px 0 -40px;-webkit-mask:linear-gradient(#000 75%,transparent);mask:linear-gradient(#000 75%,transparent)}
+  .w-art img{animation-name:w-rise}
+  .w-left{max-width:none}
+  [data-world=wald] .w-home .w-name{font-size:clamp(54px,15vw,90px)}
+  .w-field{grid-template-columns:1fr}
+  .w-side{display:none}
+}
+@media(max-width:699px){
+  .w-pin b,.w-pin small{display:none}
+  .w-pin .plate{padding:4px 8px;column-gap:0}
+  .w-pin em{font-size:15px}
+  .w-pin .beam{height:14px}
+  .w-pin .dot{width:10px;height:10px}
+  [data-world=wald] :is(.fb.tip,.fb.sol){padding-left:84px;min-height:84px}
+  [data-world=wald] :is(.fb.tip,.fb.sol)::before{width:54px;height:54px;left:14px}
+  [data-world=wald] .story :is(.w-mentor,.w-boss){width:38%}
+  [data-world=wald] .w-path .qr{gap:12px;padding-inline:10px 12px}
+  [data-world=wald] .w-path .qr .go{display:none}
+  [data-world=wald] .btn small{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-world=wald] body::after,.w-art img,.w-mapbox,.w-pin,.w-pin .dot::after,.w-facebox.hit img,[data-world=wald] .story .w-boss{animation:none}
+  [data-world=wald] .w-path .qr,[data-world=wald] .btn,.w-dr,.w-pin .plate{transition:none}
+}
