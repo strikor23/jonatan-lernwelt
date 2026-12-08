@@ -29,12 +29,13 @@ export function download(name, text) {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
-export function speak(text) {
+export function speak(text, lang = 'de-DE') {
   try {
     if (!('speechSynthesis' in window)) return false;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 0.9;
-    const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v;
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = lang === 'de-DE' ? 0.9 : 0.85;
+    const vs = speechSynthesis.getVoices(), base = lang.slice(0, 2);
+    const v = vs.find(x => x.lang.replace('_', '-') === lang) || vs.find(x => x.lang.toLowerCase().startsWith(base)); if (v) u.voice = v;
     speechSynthesis.speak(u); return true;
   } catch (e) { return false; }
 }

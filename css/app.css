@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stxt{font-size:19px;max-width:66ch}
 .eq{font-size:clamp(22px,3.6vw,30px);font-weight:900;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:18px 0 6px;font-variant-numeric:tabular-nums}
 .eq>span{white-space:nowrap}
-.fw{display:inline-flex;align-items:center;gap:6px}
+.fw{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0}
 .inp{font:900 clamp(22px,3.4vw,28px) var(--f-body);text-align:center;border:3px solid var(--ln);background:light-dark(#fffbe0,#2a2716);color:var(--ink);padding:6px 4px;min-width:3.5ch;max-width:100%}
 .inp.bad{border-color:var(--red);background:light-dark(#ffe9ea,#3a1517)}
 .inp.good{border-color:var(--grn)}
@@ -295,3 +295,13 @@ textarea.field{width:100%;font:inherit;font-size:16px;min-height:3.5em;margin-to
 .zw{display:inline-block;font-size:clamp(20px,2.6vw,26px);letter-spacing:.01em;margin-top:6px}
 .rom,.bin{letter-spacing:.08em}
 .lineW.static svg{cursor:default}
+/* Englisch: Bildzeichen, Steckbrief, Buchstabenmaske */
+.pic{display:inline-block;font-size:42px;line-height:1.1;vertical-align:middle;margin-right:4px}
+.opts.sym .opt .pic,.mi .pic{font-size:inherit}
+.en{font-weight:900}
+.mask{font-family:var(--f-mono,ui-monospace,monospace);letter-spacing:.08em;font-size:22px}
+.steck{border:2px solid var(--ln);padding:10px 16px;margin:10px 0;max-width:520px;background:var(--soft)}
+.steck ul{margin:6px 0 0;padding-left:20px;line-height:1.6}
+.hobl{columns:2;list-style:none;padding:0;line-height:1.9}
+.hobl .pic{font-size:26px}
+.match.pics .mi>span:first-child{font-size:40px;line-height:1}

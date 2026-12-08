@@ -105,12 +105,12 @@ for (const meta of VOCAB_PACKS) {
   T.ok(b.v === 1 && b.alg === 'AES-GCM' && b.ct && b.iv && b.salt && b.iter >= 100000, `Format der verschlüsselten Liste: ${meta.id}`);
   let real = null;
   if (process.env.VOKABEL_SCHLUESSEL) real = await decryptJSON(b, process.env.VOKABEL_SCHLUESSEL);
-  else { const dir = new URL('../../tristan-lernwelt-wissen/vokabeln/', import.meta.url); if (existsSync(dir)) for (const n of readdirSync(dir)) if (n.endsWith('.json')) { const j = JSON.parse(readFileSync(new URL(n, dir), 'utf8')); if (j.id === meta.id) real = j; } }
+  else { for (const repo of ['jonatan-lernwelt-wissen', 'tristan-lernwelt-wissen']) { const dir = new URL(`../../${repo}/vokabeln/`, import.meta.url); if (!real && existsSync(dir)) for (const n of readdirSync(dir)) if (n.endsWith('.json')) { const j = JSON.parse(readFileSync(new URL(n, dir), 'utf8')); if (j.id === meta.id) real = j; } } }
   if (!real) { console.log(`  (Liste ${meta.id}: ohne Schlüssel nur Format geprüft)`); continue; }
   const rp = V.prepPack(real);
   T.eq(allForms(rp), 0, `${meta.id}: jede Schreibweise wird als richtig erkannt`);
   T.eq(new Set(rp.words.map(w => w.id)).size, rp.words.length, `${meta.id}: ids eindeutig`);
-  T.ok(rp.sections.some(s => s.id === meta.upto), `${meta.id}: Stand „${meta.upto}“ existiert`);
+  if (meta.upto) T.ok(rp.sections.some(s => s.id === meta.upto), `${meta.id}: Stand „${meta.upto}“ existiert`);
   T.ok(rp.words.every(w => w.si >= 0 && w.de && w.en), `${meta.id}: jedes Wort hat Abschnitt, Deutsch, Englisch`);
   for (const t of VOCAB_TESTS.filter(t => t.pack === meta.id)) T.ok(t.secs.every(s => rp.sections.some(x => x.id === s)) && V.testWords(rp, t).length > 0, `${t.title}: Seiten existieren und haben Wörter`);
   // Synonyme sind wirklich gleichbedeutend, Lückensätze haben genau eine Lücke

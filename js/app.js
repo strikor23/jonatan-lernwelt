@@ -380,7 +380,7 @@ function hud() {
 function renderTask() {
   const t = G.cur, boss = G.mode === 'boss';
   const side = W.side(boss ? 'boss' : 'fokus');
-  view(hud() + `${side ? '<div class="w-field">' : ''}<article class="pn task${boss ? ' boss' : ''}"><p class="prm">${t.retry ? '<span class="chip combo">Nochmal, mit neuen Zahlen!</span> ' : ''}${t.prompt}</p>${t.text ? `<p class="stxt">${t.text}</p>` : ''}${t.fig || ''}${TV.renderBody(t, G.st, boss)}<div id="ctrl"></div><div id="fb" aria-live="polite"></div>${G.mode !== 'blitz' && G.mode !== 'raid' ? `<div class="taskbar"><button class="linkbtn" data-act="report">⚑ Aufgabe melden</button></div>` : ''}</article>${side ? side + '</div>' : ''}`);
+  view(hud() + `${side ? '<div class="w-field">' : ''}<article class="pn task${boss ? ' boss' : ''}"><p class="prm">${t.retry ? `<span class="chip combo">${t.retryText || 'Nochmal, mit neuen Zahlen!'}</span> ` : ''}${t.prompt}</p>${t.text ? `<p class="stxt">${t.text}</p>` : ''}${t.fig || ''}${TV.renderBody(t, G.st, boss)}<div id="ctrl"></div><div id="fb" aria-live="polite"></div>${G.mode !== 'blitz' && G.mode !== 'raid' ? `<div class="taskbar"><button class="linkbtn" data-act="report">⚑ Aufgabe melden</button></div>` : ''}</article>${side ? side + '</div>' : ''}`);
   TV.mount(app, t, G.st);
 }
 function renderExample() {
@@ -894,7 +894,7 @@ const ACT = {
   check: () => check(),
   quit: () => { if (G && G.t0) { const ms = Date.now() - G.t0; S.playMs += ms; dayRec().ms += ms; } P.closeDay(S); save(); home(); },
   opt: d => check(+d.i),
-  say: () => { if (!speak(G.cur.say)) ACT.sayshow(); },
+  say: () => { if (!speak(G.cur.say, G.cur.sayLang)) ACT.sayshow(); },
   sayshow: () => { document.getElementById('saytxt').textContent = '„' + G.cur.say + '“'; },
   report: () => reportTask(false), report2: () => reportTask(true), reportno: () => { document.getElementById('fb').innerHTML = ''; },
   focus: d => { const f = S.focus[d.p] || (S.focus[d.p] = { sec: {}, note: '' }); f.sec = f.sec || {}; if (d.v) f.sec[d.s] = d.v; else delete f.sec[d.s]; dayRec().plan = null; save(); const y = window.scrollY; parents(); window.scrollTo(0, y); },

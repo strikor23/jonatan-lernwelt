@@ -49,6 +49,7 @@ export function normText(s) {
 
 // field.acc: Liste aller richtigen Schreibweisen. field.ci: Groß/klein egal (nur wenn ausdrücklich so gewollt).
 export function checkTextField(field, raw) {
+  if (field.en) return checkEnField(field, raw);
   const g = normText(raw);
   if (!g) return { empty: true };
   const acc = field.acc.map(normText);
@@ -58,6 +59,33 @@ export function checkTextField(field, raw) {
   const caseOnly = acc.some(a => a.toLowerCase() === g.toLowerCase());
   const d = Math.min(...acc.map(a => lev(a, g)));
   return { ok: false, v: g, caseOnly, dist: d };
+}
+
+// Englische Antworten (field.en): wie im Vokabeltraining. Satzzeichen und Groß/klein sind egal, außer bei „I“
+// und Namen; Kurzformen gelten wie die Langform (I'm = I am, can't = cannot).
+export function checkEnField(field, raw) {
+  const g = enKey(raw);
+  if (!g) return { empty: true };
+  const hit = field.acc.find(a => enKey(a) === g);
+  if (hit) {
+    const toks = enBasic(raw).split(' ');
+    const caps = enCaps(hit);
+    if (caps.every(c => toks.some(t => t.replace(/'.*$/, '') === c))) return { ok: true, v: normText(raw) };
+    return { ok: false, v: normText(raw), caseOnly: true, dist: 0 };
+  }
+  const d = Math.min(...field.acc.map(a => lev(enKey(a), g)));
+  return { ok: false, v: normText(raw), dist: d };
+}
+const EN_SHORT = [[/\bi'm\b/g, 'i am'], [/\byou're\b/g, 'you are'], [/\bhe's\b/g, 'he is'], [/\bshe's\b/g, 'she is'], [/\bit's\b/g, 'it is'], [/\bwhat's\b/g, 'what is'], [/\bthat's\b/g, 'that is'], [/\bcan't\b/g, 'cannot'], [/\bcan not\b/g, 'cannot'], [/\bdon't\b/g, 'do not'], [/\bisn't\b/g, 'is not'], [/\baren't\b/g, 'are not']];
+export function enBasic(s) {
+  return String(s ?? '').normalize('NFC').replace(/[’`´‘]/g, "'").replace(/[.,!?;:"“”„()]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+export function enKey(s) { let k = enBasic(s).toLowerCase(); for (const [re, to] of EN_SHORT) k = k.replace(re, to); return k; }
+// Großschreibung, die zählt: „I“ und Namen (großgeschrieben, nicht am Satzanfang)
+export function enCaps(s) {
+  const toks = enBasic(s).split(' ').filter(Boolean); const out = [];
+  toks.forEach((t, i) => { const w = t.replace(/'.*$/, ''); if (w === 'I') out.push('I'); else if (i > 0 && /^[A-Z]/.test(w)) out.push(w); });
+  return [...new Set(out)];
 }
 
 export function lev(a, b) {
