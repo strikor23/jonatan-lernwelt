@@ -44,7 +44,7 @@ export function renderBody(t, st, boss) {
   } else if (t.kind === 'order') {
     inner += `<div class="slots" id="slots"></div><div class="chips" id="chips"></div>`;
   } else if (t.kind === 'match') {
-    inner += `<div class="match"><div>${t.left.map((l, i) => `<button class="mi" data-act="ml" data-i="${i}"><span>${esc(l)}</span><span class="mv" id="mv${i}"></span></button>`).join('')}</div><div>${t.right.map((r, j) => `<button class="mc" data-act="mr" data-j="${j}">${r}</button>`).join('')}</div></div>`;
+    inner += `<div class="match${t.bigLeft ? ' pics' : ''}"><div>${t.left.map((l, i) => `<button class="mi" data-act="ml" data-i="${i}"><span>${esc(l)}</span><span class="mv" id="mv${i}"></span></button>`).join('')}</div><div>${t.right.map((r, j) => `<button class="mc" data-act="mr" data-j="${j}">${r}</button>`).join('')}</div></div>`;
   } else if (t.kind === 'cloze') {
     inner += `<div class="cloze" id="cloze"></div><div class="bank" id="bank"></div>`;
   } else if (t.kind === 'line') {
@@ -70,7 +70,8 @@ export function mount(root, t, st) {
 }
 
 export function drawOrder(root, t, st) {
-  root.querySelector('#slots').innerHTML = st.sel.length ? st.sel.map((i, k) => `${k ? `<span class="sep">${t.asc ? '<' : '>'}</span>` : ''}<button class="ck" data-act="unord" data-k="${k}"><sup>${k + 1}.</sup>${t.items[i]}</button>`).join('') : `<span class="ph">Tippe unten die ${t.asc ? 'kleinste' : 'größte'} Angabe zuerst an.</span>`;
+  const sep = t.sep != null ? t.sep : (t.asc ? '<' : '>');
+  root.querySelector('#slots').innerHTML = st.sel.length ? st.sel.map((i, k) => `${k && sep ? `<span class="sep">${sep}</span>` : ''}<button class="ck" data-act="unord" data-k="${k}"><sup>${k + 1}.</sup>${t.items[i]}</button>`).join('') : `<span class="ph">${t.ph || `Tippe unten die ${t.asc ? 'kleinste' : 'größte'} Angabe zuerst an.`}</span>`;
   root.querySelector('#chips').innerHTML = t.items.map((it, i) => st.sel.includes(i) ? '' : `<button class="ck" data-act="ord" data-i="${i}">${it}</button>`).join('');
 }
 export function drawMatch(root, t, st) {
@@ -140,7 +141,7 @@ export function evaluate(root, t, st) {
     return { ok: okEach.every(Boolean), okEach, given, vals, fields, off, nearMiss, partlyRight: okEach.some(Boolean) && !okEach.every(Boolean) };
   }
   if (t.kind === 'choice') { if (st.pre == null) return { msg: 'Erst eine Antwort antippen.' }; return { ok: st.pre === t.ans, given: t.opts[st.pre] }; }
-  if (t.kind === 'order') { if (st.sel.length < t.items.length) return { msg: 'Erst alle Kärtchen in eine Reihenfolge bringen.' }; const ok = st.sel.every((x, k) => x === t.ord[k]); const right = st.sel.filter((x, k) => x === t.ord[k]).length; return { ok, given: st.sel.map(i => t.items[i]).join(t.asc ? ' < ' : ' > '), nearMiss: !ok && right >= t.items.length - 2 }; }
+  if (t.kind === 'order') { if (st.sel.length < t.items.length) return { msg: 'Erst alle Kärtchen in eine Reihenfolge bringen.' }; const ok = [t.ord, ...(t.ordAlt || [])].some(o => st.sel.every((x, k) => x === o[k])); const right = st.sel.filter((x, k) => x === t.ord[k]).length; return { ok, given: st.sel.map(i => t.items[i]).join(t.sep != null ? (t.sep ? ' ' + t.sep + ' ' : ' ') : t.asc ? ' < ' : ' > '), nearMiss: !ok && right >= t.items.length - 2 }; }
   if (t.kind === 'match') { if (Object.keys(st.pairs).length < t.left.length) return { msg: 'Ordne erst jedem Gegenstand eine Angabe zu.' }; const ok = t.left.every((l, i) => st.pairs[i] === t.pairs[i]); return { ok, given: t.left.map((l, i) => l + ' – ' + t.right[st.pairs[i]]).join('; ') }; }
   if (t.kind === 'cloze') {
     if (t.gaps.some((_, g) => st.gaps[g] == null)) return { msg: 'Füll erst alle Lücken.' };

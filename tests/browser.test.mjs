@@ -225,7 +225,7 @@ try {
   T.ok(ex.length === 1 && ex[0].kind === 'test' && ex[0].date === inSix && ex[0].sections['mathe-zahlen'].join() === 'tafel,strahl,runden,ordnen', 'Test ist mit Datum und Themen gespeichert');
   T.ok(/Mathe-Test/.test(ex[0].title), 'Name wird vorgeschlagen: ' + ex[0].title);
   T.ok(await page.$('.exam .todo li [data-act="examgo"]'), 'Lernplan zeigt, was heute dran ist');
-  T.ok(/Festigen/.test(await page.textContent('.exam')), 'Phase passt zur Restzeit (6 Tage: Festigen)');
+  T.ok(/Festigen/.test(await page.$$eval('.exam', l => l.map(e => e.textContent).find(t => /Mathe-Test/.test(t)) || '')), 'Phase passt zur Restzeit (6 Tage: Festigen)');
   await page.evaluate(() => window.__LW.home());
   T.ok(await page.$('.countdown [data-act="training"]'), 'Startseite zeigt Countdown mit Lernplan');
   await page.click('.countdown [data-act="training"]');
@@ -352,6 +352,85 @@ try {
   T.ok(await noSideScroll(), 'Aufgabe: kein seitliches Scrollen auf schmalem Bildschirm');
   T.ok(bad.length === 0, 'Wald: alle Dateien laden ' + bad.slice(0, 5).join(' || '));
   await page.context().close();
+
+  // M) Englisch-Test „Hobbies and sports“: Mondsee offen, Lernplan 2 Tage vorher, Lektion, Vokabeln mit Schlüssel,
+  //    Testtraining mit Fehler-Ablauf, Probetest am Vortag, nach dem Test landen die Wörter im Dauertraining.
+  {
+    const { encryptJSON } = await import('../js/core/crypto.js');
+    const vraw = JSON.parse(readFileSync(new URL('./fixtures/vokabeln-sally.json', import.meta.url), 'utf8'));
+    const vblob = JSON.stringify(await encryptJSON(vraw, 'Demo-Schluessel-42', 5000));
+    const fx = JSON.parse(fixture); fx.profile.setting = 'wald';
+    const vp = await newPage(`localStorage.setItem('jonatan_lernwelt_tuer', String(Date.now() + 400 * 86400000)); localStorage.setItem('jonatan_lernwelt_test', '1'); if (!localStorage.getItem('jonatan_lernwelt_v1')) localStorage.setItem('jonatan_lernwelt_v1', ${JSON.stringify(JSON.stringify(fx))});`);
+    await vp.route(/data\/vokabeln\/en-sally4\.enc\.json/, r => r.fulfill({ contentType: 'application/json', body: vblob }));
+    await vp.clock.setFixedTime(new Date('2026-12-08T15:00:00'));
+    await vp.goto(srv.url); await vp.waitForSelector('.hero h1'); await vp.evaluate(() => window.__LW.vocabLoaded);
+    // Waldkarte: Mondsee ist offen und führt zum Kapitel
+    await vp.click('[data-act="map"]'); await vp.waitForSelector('.w-map');
+    T.ok(await vp.$('.w-pin[data-act="isle"][data-s="englisch"]'), 'Englisch: Mondsee ist auf der Karte offen');
+    await vp.click('[data-act="isle"][data-s="englisch"]'); await vp.click('[data-act="pack"]');
+    T.ok(await vp.waitForSelector('text=Hobbies and sports', { timeout: 3000 }).catch(() => null), 'Englisch: Kapitel „Hobbies and sports“');
+    await vp.evaluate(() => window.__LW.home());
+    // Lernplan: Test in 2 Tagen, Crashkurs ohne Knobelstufe
+    await vp.evaluate(() => window.__LW.training()); await vp.waitForSelector('.exam');
+    const etxt = await vp.$$eval('.exam', l => l.map(e => e.textContent).find(t => /Hobbies and sports/.test(t)) || '');
+    T.ok(/Hobbies and sports/.test(etxt) && /Knapp/.test(etxt), 'Englisch-Test steht im Lernplan, Crashkurs-Hinweis bei 2 Tagen');
+    await vp.click('.exam:has-text("Hobbies and sports") [data-act="examgo"] >> nth=0');
+    const g0 = await G(vp); if (g0.mode === 'story') await vp.keyboard.press('Enter');
+    const lr = await playUntilEnd(vp, { wrong: true });
+    T.ok(lr.n >= 5 && await vp.waitForSelector('text=/Level geschafft|Runde beendet/', { timeout: 3000 }).catch(() => null), `Englisch: Lektion aus dem Lernplan läuft durch (${lr.n} Aufgaben)`);
+    T.ok(await vp.evaluate(() => Object.values(window.__LW.S.packs['englisch-hobbies'].lv).some(x => x.done)), 'Englisch: Lektion ist gespeichert');
+    // Vokabeln freischalten
+    await vp.evaluate(() => window.__LW.home());
+    T.ok(await vp.$('text=noch gesperrt'), 'Vokabeln: ohne Schlüssel gesperrt');
+    await vp.evaluate(() => window.__LW.unlockParents()); await vp.click('[data-act="parents"]');
+    await vp.fill('#vkey', 'falsch'); await vp.press('#vkey', 'Enter');
+    T.ok(await vp.waitForSelector('#toast >> text=passt nicht', { timeout: 10000 }).catch(() => null), 'Vokabeln: falscher Schlüssel wird abgelehnt');
+    await vp.fill('#vkey', 'Demo-Schluessel-42'); await vp.press('#vkey', 'Enter');
+    T.ok(await vp.waitForSelector('text=Gelernt bis', { timeout: 10000 }).catch(() => null), 'Vokabeln: richtiger Schlüssel schaltet frei');
+    await vp.click('[data-act="home"]');
+    T.ok(await vp.waitForSelector('.countdown.vok', { timeout: 3000 }).catch(() => null), 'Vokabeltest-Countdown auf der Startseite');
+    T.ok(/Vokabeltest-Training/.test(await vp.textContent('.quest')), 'Tagesquest enthält das Vokabeltest-Training');
+    await vp.click('.qr[data-act="quest"]:has-text("Vokabeltest-Training")');
+    const VR = () => vp.evaluate(() => { const r = window.__LW.VS._test.R; return r && r.cur ? { kind: r.cur.kind, rk: r.kind, ans: window.__LW.VS._test.answer(), n: r.m ? r.m.ws.length : 0, spot: r.spot ? r.spot.ans : null, q: r.queue.length } : null; });
+    const kinds = new Set(); let wrongDone = false, solved = 0;
+    for (let g = 0; g < 120; g++) {
+      if (await vp.$('text=Runde beendet')) break;
+      const r = await VR(); if (!r) break;
+      kinds.add(r.kind);
+      if (r.kind === 'intro') { await vp.keyboard.press('Enter'); continue; }
+      if (r.kind === 'match') { for (let i = 0; i < r.n; i++) { await vp.click(`.mi[data-i="${i}"]`); await vp.click(`.mc[data-j="${i}"]`); } continue; }
+      if (r.kind === 'spot') { await vp.keyboard.press(String(r.spot + 1)); await vp.waitForSelector('.fb.ok', { timeout: 3000 }).catch(() => null); await vp.keyboard.press('Enter'); continue; }
+      if (!wrongDone) {
+        await vp.fill('#vin', 'xqzw'); await vp.keyboard.press('Enter');
+        T.ok(await vp.waitForSelector('.fb.tip', { timeout: 3000 }).catch(() => null), 'Vokabel falsch: erst ein Tipp');
+        await vp.fill('#vin', 'xqzw'); await vp.keyboard.press('Enter');
+        T.ok(await vp.waitForSelector('.fb.sol', { timeout: 3000 }).catch(() => null), 'Vokabel zweimal falsch: Lösung wird gezeigt');
+        await vp.fill('#vin', r.ans); await vp.keyboard.press('Enter');
+        await vp.waitForSelector('.fb.ok', { timeout: 3000 }).catch(() => null);
+        await vp.keyboard.press('Enter'); wrongDone = true; continue;
+      }
+      await vp.fill('#vin', r.ans); await vp.keyboard.press('Enter');
+      T.ok(await vp.waitForSelector('.fb.ok', { timeout: 3000 }).catch(() => null), `Vokabel „${r.ans}“ (${r.rk}) über die Oberfläche nicht als richtig erkannt`);
+      solved++; await vp.keyboard.press('Enter');
+    }
+    T.ok(await vp.waitForSelector('text=Runde beendet', { timeout: 3000 }).catch(() => null) && kinds.has('intro') && wrongDone && solved >= 4, `Vokabeltest-Training läuft durch (${[...kinds].join(', ')})`);
+    // Vortag: Generalprobe im Lernplan, Probetest bei den Vokabeln
+    await vp.clock.setFixedTime(new Date('2026-12-09T15:00:00'));
+    await vp.evaluate(() => window.__LW.training()); await vp.waitForSelector('.exam');
+    T.ok(/Generalprobe/.test(await vp.$$eval('.exam', l => l.map(e => e.textContent).find(t => /Hobbies and sports/.test(t)) || '')), 'Vortag: Generalprobe im Lernplan');
+    await vp.evaluate(() => window.__LW.home()); await vp.click('.countdown.vok [data-act="vhub"]');
+    await vp.click('li:has-text("Probetest") [data-act="vtest"]');
+    const pw2 = await vp.evaluate(() => window.__LW.VS._test.R.ws.map(w => w.en));
+    for (let i = 0; i < pw2.length; i++) await vp.fill(`.vprobe .inp[data-i="${i}"]`, pw2[i]);
+    await vp.click('[data-act="vprobectl"]'); await vp.click('[data-act="vprobedone"]');
+    T.ok(await vp.waitForSelector('text=Noten-Prognose', { timeout: 3000 }).catch(() => null), 'Vokabel-Probetest zeigt Noten-Prognose');
+    // Nach dem Test: Wörter laufen im allgemeinen Vokabeltrainer (Dauertraining)
+    await vp.clock.setFixedTime(new Date('2026-12-11T15:00:00'));
+    await vp.reload(); await vp.waitForSelector('.hero h1'); await vp.evaluate(() => window.__LW.vocabLoaded);
+    T.eq(await vp.evaluate(() => window.__LW.S.vocab['en-sally4'].upto), 'p19', 'Nach dem Test: Unit gilt als gelernt');
+    T.ok(/Dauertraining/.test(await vp.textContent('.quest')), 'Nach dem Test: Wörter im Dauertraining');
+    await vp.context().close();
+  }
 } catch (e) { T.ok(false, 'Abbruch: ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' | ')); }
 T.ok(errors.length === 0, 'keine Fehler in der Browser-Konsole: ' + errors.slice(0, 5).join(' || '));
 await browser.close(); srv.close();

@@ -1,0 +1,19 @@
+{
+  "id": "en-sally4", "lang": "en", "subject": "englisch", "title": "Demo-Liste für den Klick-Test",
+  "sections": [
+    { "id": "p15", "name": "Teil 1", "pages": "15" },
+    { "id": "p16", "name": "Teil 2", "pages": "16" },
+    { "id": "p17", "name": "Teil 3", "pages": "17" },
+    { "id": "p18", "name": "Teil 4", "pages": "18" },
+    { "id": "p19", "name": "Teil 5", "pages": "19" }
+  ],
+  "words": [
+    { "en": "hobby", "de": "Hobby", "type": "noun", "sec": "p15", "ex": "My ___ is swimming." },
+    { "en": "swimming", "de": "Schwimmen", "type": "noun", "sec": "p15" },
+    { "en": "dog", "de": "Hund", "type": "noun", "sec": "p16" },
+    { "en": "I like …", "de": "Ich mag …", "type": "phrase", "sec": "p16" },
+    { "en": "Yes, I can.", "de": "Ja, kann ich.", "type": "phrase", "sec": "p17" },
+    { "en": "to run", "de": "rennen", "type": "verb", "sec": "p18", "ex": "I like it when I ___.", "exAns": "run" },
+    { "en": "team", "de": "Mannschaft", "type": "noun", "sec": "p19" }
+  ]
+}
