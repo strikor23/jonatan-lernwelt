@@ -210,7 +210,7 @@ export function examPath(S, packs, exam) {
       if (!secs.includes(s.id)) return;
       const f = focusOf(S, pid, s.id);
       s.lv.forEach((l, li) => {
-        const knobel = li === s.lv.length - 1 && s.lv.length > 2;
+        const knobel = l.knobel != null ? !!l.knobel : li === s.lv.length - 1 && s.lv.length > 2;
         steps.push({ type: 'lesson', pack: pid, si, li, name: `${s.name}: ${l.name}`, done: !!(ps.lv[levelKey(si, li)] || {}).done, optional: knobel && f === 'stark', knobel, sec: s.id });
       });
       if (f === 'schwach') steps.push({ type: 'deep', pack: pid, sec: s.id, name: `Vertiefung: ${s.name}`, done: false });
@@ -233,7 +233,7 @@ export function examPlan(S, packs, exam, now = Date.now()) {
   if (!slots.length && todo.length) {
     // Weniger als 4 Tage und noch Lektionen offen: Crashkurs ohne Knobelstufe, Generalprobe bleibt am Vortag
     crash = true;
-    if (dLeft >= 2) { todo = todo.filter(s => !s.knobel); slots = [dLeft, dLeft - 1].filter(d => d >= 2); }
+    if (dLeft >= 2) { todo = todo.filter(s => !s.knobel); slots = [dLeft, dLeft - 1].filter(d => d >= 2); if (slots.length === 1 && todo.length > 4) slots.push(1); }   // 2 Tage vorher und viel Stoff: auf beide Tage verteilen
     else if (dLeft === 1) { todo = todo.filter(s => s.li === 0); slots = [1]; }   // Vortag: nur die Grundlagen
     else todo = [];                                                               // am Tag selbst nichts Neues
   }

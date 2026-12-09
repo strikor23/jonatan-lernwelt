@@ -1,17 +1,18 @@
 // Aufgaben-Ansichten: Darstellung, Bedienung (alles per Antippen und Tastatur) und Auswertung.
-// Aufgabentypen: fill (Eintippen, auch als Tabelle und Diktat), choice, order, match, cloze, line, mark, steps.
+// Aufgabentypen: fill (Eintippen, auch als Tabelle und Diktat), choice, order, match, cloze, line, mark, split, steps.
+// split: Wörter eines Satzes, dazwischen antippbare Lücken für Trennstriche (Satzglieder trennen).
 import { esc } from './ui.js';
 import { checkField, fieldText, parseNum, nearMissNum } from './check.js';
 
 export const isField = p => p && typeof p === 'object';
 
 export function newTaskState(t) {
-  return { sel: [], pairs: {}, selL: null, selR: null, bank: null, gaps: [], gapTarget: null, line: null, marks: [], stage: 0, pre: null };
+  return { sel: [], pairs: {}, selL: null, selR: null, bank: null, gaps: [], gapTarget: null, line: null, marks: [], cuts: [], stage: 0, pre: null };
 }
 
 function fieldInput(p, i, disabled) {
   const w = p.acc ? Math.max(8, Math.max(...p.acc.map(a => a.length)) + 2) : Math.max(5, (p.w || 2) + 2);
-  return `<span class="fw"><input class="inp" data-i="${i}" ${p.acc ? 'inputmode="text" autocapitalize="off"' : 'inputmode="decimal"'} autocomplete="off" spellcheck="false" style="width:${w}ch" aria-label="Antwortfeld ${i + 1}${p.suf ? ' in ' + esc(p.suf) : ''}"${disabled ? ' disabled' : ''}>${p.suf ? `<span class="suf">${p.suf}</span>` : ''}</span>`;
+  return `<span class="fw"><input class="inp${p.long ? ' long' : ''}" data-i="${i}" ${p.acc ? 'inputmode="text" autocapitalize="off"' : 'inputmode="decimal"'} autocomplete="off" spellcheck="false" style="width:${w}ch" aria-label="Antwortfeld ${i + 1}${p.suf ? ' in ' + esc(p.suf) : ''}"${disabled ? ' disabled' : ''}>${p.suf ? `<span class="suf">${p.suf}</span>` : ''}</span>`;
 }
 function partsHTML(parts, offset = 0, disabled = false) {
   let fi = offset;
@@ -51,6 +52,8 @@ export function renderBody(t, st, boss) {
     inner += `<div class="lineW" id="line" tabindex="0" role="slider" aria-label="Stelle wählen" aria-valuemin="0" aria-valuemax="${t.ticks}"></div><p class="linehelp">Antippen oder mit den Pfeiltasten ← → verschieben (mit Umschalt große Schritte). Enter prüft.</p>`;
   } else if (t.kind === 'mark') {
     inner += `<div class="marks${t.lines ? '' : ' inline'}">` + t.tokens.map((w, i) => `<button class="mk" data-act="mk" data-i="${i}">${w}</button>`).join('') + `</div>`;
+  } else if (t.kind === 'split') {
+    inner += `<div class="split" id="split"></div><p class="linehelp">Tippe zwischen zwei Wörter, um einen Strich zu setzen. Nochmal antippen nimmt ihn weg.</p>`;
   } else if (t.kind === 'steps') {
     let off = 0;
     inner += t.stages.map((sg, k) => { const h = `<div class="stg ${k < st.stage ? 'done' : k === st.stage ? 'act' : 'wait'}" data-stage="${k}"><p>${k + 1}. ${sg.q}</p>${partsHTML(sg.parts, off, k !== st.stage)}</div>`; off += sg.parts.filter(isField).length; return h; }).join('');
@@ -65,6 +68,7 @@ export function mount(root, t, st) {
   if (t.kind === 'cloze') drawCloze(root, t, st);
   if (t.kind === 'line') drawLine(root, t, st);
   if (t.kind === 'mark') drawMarks(root, t, st);
+  if (t.kind === 'split') drawSplit(root, t, st);
   const f = root.querySelector('.inp:not([disabled])'); if (f) f.focus({ preventScroll: true });
   else if (t.kind === 'line') root.querySelector('#line').focus({ preventScroll: true });
 }
@@ -87,6 +91,15 @@ export function drawLine(root, t, st, mark) {
   const el = root.querySelector('#line'); el.innerHTML = lineSVG(t, st.line, mark);
   el.setAttribute('aria-valuenow', st.line ?? 0);
 }
+export function drawSplit(root, t, st, show) {
+  root.querySelector('#split').innerHTML = t.words.map((w, i) => {
+    const word = `<span class="sw">${esc(w)}</span>`;
+    if (i === t.words.length - 1) return word;
+    const on = st.cuts.includes(i), want = show && t.ans.includes(i);
+    const cls = show ? (want && on ? ' on yes' : want ? ' yes' : on ? ' on no' : '') : on ? ' on' : '';
+    return `<span class="swg">` + word + `<button class="sg${cls}" data-act="sg" data-i="${i}" aria-pressed="${on}" aria-label="Strich zwischen „${esc(w)}“ und „${esc(t.words[i + 1])}“"><i>${on || want ? '|' : ''}</i></button></span>`;
+  }).join('');
+}
 export function drawMarks(root, t, st) {
   root.querySelectorAll('.mk').forEach(b => b.classList.toggle('on', st.marks.includes(+b.dataset.i)));
 }
@@ -99,6 +112,7 @@ export function interact(root, t, st, act, d) {
   else if (act === 'mr') { const j = +d.j; if (st.selL != null) { for (const k in st.pairs) if (st.pairs[k] === j) delete st.pairs[k]; st.pairs[st.selL] = j; st.selL = null; } else st.selR = st.selR === j ? null : j; drawMatch(root, t, st); }
   else if (act === 'bank') { const i = +d.i; if (st.gapTarget != null) { st.gaps[st.gapTarget] = i; st.gapTarget = null; st.bank = null; } else st.bank = st.bank === i ? null : i; drawCloze(root, t, st); }
   else if (act === 'gap') { const g = +d.i; if (st.bank != null) { st.gaps[g] = st.bank; st.bank = null; st.gapTarget = null; } else if (st.gaps[g] != null) { st.gaps[g] = null; st.gapTarget = g; } else st.gapTarget = st.gapTarget === g ? null : g; drawCloze(root, t, st); }
+  else if (act === 'sg') { const i = +d.i; st.cuts = st.cuts.includes(i) ? st.cuts.filter(x => x !== i) : [...st.cuts, i]; drawSplit(root, t, st); const b = root.querySelector(`.sg[data-i="${i}"]`); if (b) b.focus({ preventScroll: true }); }
   else if (act === 'mk') { const i = +d.i; if (t.ans.length === 1) st.marks = st.marks[0] === i ? [] : [i]; else st.marks = st.marks.includes(i) ? st.marks.filter(x => x !== i) : [...st.marks, i]; drawMarks(root, t, st); }
   else return false;
   return true;
@@ -154,6 +168,15 @@ export function evaluate(root, t, st) {
     const a = [...t.ans].sort().join(), g = [...st.marks].sort().join();
     return { ok: a === g, given: st.marks.map(i => t.tokens[i]).join(' | ') };
   }
+  if (t.kind === 'split') {
+    if (!st.cuts.length) return { msg: 'Setz erst die Striche: Tippe zwischen die Wörter.' };
+    const a = [...t.ans].sort((x, y) => x - y), g = [...st.cuts].sort((x, y) => x - y);
+    const ok = a.join() === g.join();
+    const right = g.filter(x => a.includes(x)).length, extra = g.length - right, miss = a.length - right;
+    const parts = []; let cur = [];
+    t.words.forEach((w, i) => { cur.push(w); if (g.includes(i) || i === t.words.length - 1) { parts.push(cur.join(' ')); cur = []; } });
+    return { ok, given: parts.join(' | '), nearMiss: !ok && extra + miss === 1, partlyRight: !ok && right > 0, splitOff: { extra, miss } };
+  }
   return {};
 }
 
@@ -165,18 +188,20 @@ export function showMarks(root, t, st, r) {
 export function revealSolution(root, t, st) {
   if (t.kind === 'choice') root.querySelector(`.opt[data-i="${t.ans}"]`)?.classList.add('yes');
   if (t.kind === 'line') drawLine(root, t, st, t.ans);
+  if (t.kind === 'split') drawSplit(root, t, st, true);
   if (t.kind === 'mark') root.querySelectorAll('.mk').forEach(b => { const i = +b.dataset.i; if (t.ans.includes(i)) b.classList.add('yes'); else if (st.marks.includes(i)) b.classList.add('no'); });
 }
 
 export function lock(root) {
   root.querySelectorAll('.inp').forEach(e => (e.disabled = true));
-  root.querySelectorAll('#chk,.opt,.ck,.mi,.mc,.gap,.mk').forEach(e => (e.disabled = true));
+  root.querySelectorAll('#chk,.opt,.ck,.mi,.mc,.gap,.mk,.sg').forEach(e => (e.disabled = true));
   const l = root.querySelector('#line'); if (l) l.dataset.locked = '1';
 }
 
 // Gezielter Tipp nach dem ersten Fehler (zusätzlich zum allgemeinen Tipp der Aufgabe)
 export function smartHint(t, r) {
   if (t.kind === 'line' && r.lineOff) return { msg: `Du liegst ${Math.abs(r.lineOff)} kleine${Math.abs(r.lineOff) > 1 ? '' : 'n'} Strich${Math.abs(r.lineOff) > 1 ? 'e' : ''} zu weit ${r.lineOff > 0 ? 'rechts' : 'links'}. Zähl nochmal genau.` };
+  if (t.kind === 'split' && r.splitOff) { const { extra, miss } = r.splitOff; if (extra && !miss) return { msg: `Du hast ${extra === 1 ? 'einen Strich' : extra + ' Striche'} zu viel. Wörter, die beim Umstellen zusammenbleiben, gehören in ein Satzglied.` }; if (miss && !extra) return { msg: `Es fehlt noch ${miss === 1 ? 'ein Strich' : miss + ' Striche'}. Mach die Umstellprobe: Was kann allein an den Anfang?` }; return { msg: 'Ein paar Striche sitzen an der falschen Stelle. Stell den Satz in Gedanken um.' }; }
   if (!r.vals || !r.fields) return null;
   const fs = r.fields;
   if (fs.some(p => p.acc)) { const k = fs.findIndex((p, i) => p.acc && !r.okEach[i]); if (k >= 0 && r.nearMiss) return { msg: 'Ganz knapp! Schau dir die Schreibweise Buchstabe für Buchstabe an (Groß/klein, Umlaute).' }; return null; }

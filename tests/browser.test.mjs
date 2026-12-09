@@ -48,6 +48,7 @@ async function solve(page, t, how) {
     if (kb) { await page.focus('#line'); await page.keyboard.press('Home'); for (let i = 0; i < Math.floor(t.ans / t.major); i++) await page.keyboard.press('Shift+ArrowRight'); for (let i = 0; i < t.ans % t.major; i++) await page.keyboard.press('ArrowRight'); }
     else { const b = await page.locator('#line svg').boundingBox(); await page.mouse.click(b.x + (30 + t.ans * 800 / t.ticks) / 860 * b.width, b.y + b.height * 0.5); }
   } else if (t.kind === 'mark') { for (const a of t.ans) await page.click(`.mk[data-i="${a}"]`); }
+  else if (t.kind === 'split') { for (const a of t.ans) await page.click(`.sg[data-i="${a}"]`); }
   else if (t.kind === 'steps') {
     let off = 0;
     for (let s = 0; s < t.stages.length; s++) {
@@ -367,6 +368,10 @@ try {
     // Waldkarte: Mondsee ist offen und führt zum Kapitel
     await vp.click('[data-act="map"]'); await vp.waitForSelector('.w-map');
     T.ok(await vp.$('.w-pin[data-act="isle"][data-s="englisch"]'), 'Englisch: Mondsee ist auf der Karte offen');
+    T.ok(await vp.$('.w-pin[data-act="isle"][data-s="deutsch"]'), 'Deutsch: Farntal der Wörter ist auf der Karte offen');
+    await vp.click('[data-act="isle"][data-s="deutsch"]'); await vp.click('[data-act="pack"]');
+    T.ok(await vp.waitForSelector('text=Grammatik-Probe', { timeout: 3000 }).catch(() => null) && await vp.$('text=Knobelstufe'), 'Deutsch: Kapitel „Grammatik-Probe“ mit Knobelstufe');
+    await vp.evaluate(() => window.__LW.home()); await vp.click('[data-act="map"]'); await vp.waitForSelector('.w-map');
     await vp.click('[data-act="isle"][data-s="englisch"]'); await vp.click('[data-act="pack"]');
     T.ok(await vp.waitForSelector('text=Hobbies and sports', { timeout: 3000 }).catch(() => null), 'Englisch: Kapitel „Hobbies and sports“');
     await vp.evaluate(() => window.__LW.home());
@@ -374,6 +379,8 @@ try {
     await vp.evaluate(() => window.__LW.training()); await vp.waitForSelector('.exam');
     const etxt = await vp.$$eval('.exam', l => l.map(e => e.textContent).find(t => /Hobbies and sports/.test(t)) || '');
     T.ok(/Hobbies and sports/.test(etxt) && /Knapp/.test(etxt), 'Englisch-Test steht im Lernplan, Crashkurs-Hinweis bei 2 Tagen');
+    const dtxt = await vp.$$eval('.exam', l => l.map(e => e.textContent).find(t => /Deutsch-Arbeit/.test(t)) || '');
+    T.ok(/Grammatik/.test(dtxt) && /Lektion/.test(dtxt), 'Deutsch-Arbeit steht mit Lektionen im Lernplan');
     await vp.click('.exam:has-text("Hobbies and sports") [data-act="examgo"] >> nth=0');
     const g0 = await G(vp); if (g0.mode === 'story') await vp.keyboard.press('Enter');
     const lr = await playUntilEnd(vp, { wrong: true });

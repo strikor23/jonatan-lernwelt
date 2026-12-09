@@ -209,6 +209,22 @@ table.lst th{font-size:13px;color:var(--mut)}
 .mk.on{background:var(--yel);color:#111}
 .mk.yes{background:var(--grn);color:#fff}
 .mk.no{background:light-dark(#ffe9ea,#3a1517);border-color:var(--red)}
+/* Satz trennen: Striche zwischen die Wörter setzen */
+.split{display:flex;flex-wrap:wrap;align-items:center;row-gap:12px;margin-top:16px;font-weight:900;font-size:clamp(22px,3vw,30px);line-height:1.2}
+.swg{display:inline-flex;align-items:center;white-space:nowrap}
+.sw{padding:6px 2px}
+.sg.yes:not(.on) i{opacity:.6}
+.sg{position:relative;width:40px;min-height:58px;margin:0 2px;border:2px dashed transparent;background:transparent;border-radius:4px;cursor:pointer;color:var(--ink)}
+.sg:hover,.sg:focus-visible{border-color:var(--ln);outline:none}
+.sg i{display:block;font-style:normal;font-size:44px;line-height:1;color:var(--red)}
+.sg.on i{transform:scaleX(1.6)}
+.sg i:empty::before{content:'';display:block;width:0;height:32px;margin:0 auto;border-left:2px dotted var(--ln);opacity:.7}
+.sg.yes i{color:var(--grn)}
+.sg.yes:not(.on){border-color:var(--grn)}
+.sg.no i{opacity:.55}
+.sg.no::after{content:'✗';position:absolute;top:-10px;right:-4px;font-size:16px;color:var(--red)}
+.sg.yes.on::after{content:'✓';position:absolute;top:-10px;right:-4px;font-size:16px;color:var(--grn)}
+.sg:disabled{cursor:default}
 /* Tabelle */
 .tbl{border-collapse:collapse;margin-top:16px;font-weight:900;font-variant-numeric:tabular-nums}
 .tbl th,.tbl td{border:3px solid var(--ln);padding:8px 10px;text-align:center;font-size:clamp(18px,2.4vw,22px)}
@@ -299,6 +315,13 @@ textarea.field{width:100%;font:inherit;font-size:16px;min-height:3.5em;margin-to
 .pic{display:inline-block;font-size:42px;line-height:1.1;vertical-align:middle;margin-right:4px}
 .opts.sym .opt .pic,.mi .pic{font-size:inherit}
 .en{font-weight:900}
+.inp.long{text-align:left;font-size:clamp(18px,2.4vw,22px);padding:8px 10px}
+.satz{display:inline-block;font-weight:800;font-size:clamp(20px,2.6vw,24px);line-height:1.5}
+.satz u{text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--red)}
+.blank{letter-spacing:.1em;font-weight:900}
+.gapl{display:inline-block;min-width:1ch;padding:0 4px;border-bottom:3px solid var(--red);color:var(--red)}
+.bub{display:inline-block;position:relative;padding:12px 18px;border:2px solid var(--ln);border-radius:18px;background:var(--pa);font-weight:800;font-size:clamp(19px,2.4vw,22px);margin:4px 0 14px}
+.bub::after{content:'';position:absolute;left:28px;bottom:-12px;border:6px solid transparent;border-top:8px solid var(--ln)}
 .mask{font-family:var(--f-mono,ui-monospace,monospace);letter-spacing:.08em;font-size:22px}
 .steck{border:2px solid var(--ln);padding:10px 16px;margin:10px 0;max-width:520px;background:var(--soft)}
 .steck ul{margin:6px 0 0;padding-left:20px;line-height:1.6}

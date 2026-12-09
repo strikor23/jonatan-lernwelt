@@ -2,12 +2,14 @@
 // Neuer Stoff = neues Paket hier eintragen. Der Spielmotor bleibt unverändert.
 import zahlen from './packs/mathe/zahlen.js';
 import hobbies from './packs/englisch/hobbies.js';
+import grammatik from './packs/deutsch/grammatik.js';
 
-export const PACKS = [zahlen, hobbies];
+export const PACKS = [zahlen, grammatik, hobbies];
 
 // Anstehende Tests und Arbeiten (steuern den Arbeits-Countdown). Datum JJJJ-MM-TT.
 export const EXAMS = [
   { id: 'en-test-2026-12-10', kind: 'test', subject: 'englisch', date: '2026-12-10', title: 'Englisch-Test: Hobbies and sports', packs: ['englisch-hobbies'] },
+  { id: 'de-arbeit-2026-12-11', kind: 'arbeit', subject: 'deutsch', date: '2026-12-11', title: 'Deutsch-Arbeit: Grammatik', packs: ['deutsch-grammatik'] },
 ];
 
 // Vokabellisten (Dauertraining). Die Wörter stammen aus dem Schulbuch und liegen deshalb nur
