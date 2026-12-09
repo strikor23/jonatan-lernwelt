@@ -69,6 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stxt{font-size:19px;max-width:66ch}
 .eq{font-size:clamp(22px,3.6vw,30px);font-weight:900;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:18px 0 6px;font-variant-numeric:tabular-nums}
 .eq>span{white-space:nowrap}
+@media (max-width:520px){.eq>span{white-space:normal;overflow-wrap:anywhere}}
 .fw{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0}
 .inp{font:900 clamp(22px,3.4vw,28px) var(--f-body);text-align:center;border:3px solid var(--ln);background:light-dark(#fffbe0,#2a2716);color:var(--ink);padding:6px 4px;min-width:3.5ch;max-width:100%}
 .inp.bad{border-color:var(--red);background:light-dark(#ffe9ea,#3a1517)}
