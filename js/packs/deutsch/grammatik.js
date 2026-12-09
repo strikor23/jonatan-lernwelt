@@ -618,7 +618,8 @@ export const WFBILD = [
 ];
 function gWfbilde(t) {
   const b = pick(t === 1 ? WFBILD.slice(0, 6) : t === 2 ? WFBILD.slice(0, 13) : WFBILD);
-  return { kind: 'fill', prompt: 'Bilde ein Wort aus derselben Wortfamilie.', parts: [b[0], F([b[1]], { w: 11 })],
+  const [desc, art] = b[0].split(':').map(x => x.trim());
+  return { kind: 'fill', prompt: 'Bilde ein Wort aus derselben Wortfamilie.', text: satz(desc + ':'), parts: [...(art ? [art] : []), F([b[1]], { w: 11 })],
     hint: 'Behalte den Wortstamm und häng einen Baustein an (-er, -ung, -lich, -bar) oder setz einen davor (aus-, ab-). Nomen groß, Verben und Adjektive klein. Aus a wird manchmal ä (Angst → ängstlich).',
     steps: [`<b>${b[1]}</b>`] };
 }

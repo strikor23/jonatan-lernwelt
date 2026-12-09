@@ -351,6 +351,19 @@ try {
   T.ok(await noSideScroll(), 'Waldkarte: kein seitliches Scrollen auf schmalem Bildschirm');
   await page.click('.w-panel [data-act="lvl"]'); await page.keyboard.press('Enter'); await page.waitForSelector('.task');
   T.ok(await noSideScroll(), 'Aufgabe: kein seitliches Scrollen auf schmalem Bildschirm');
+  // Jede Aufgabenvorlage aller Pakete einmal auf Handy-Breite: nichts ragt über den Rand
+  {
+    const specs = await page.evaluate(() => { const out = new Map(); for (const p of window.__LW.PACKS) for (const s of p.sections) for (const l of s.lv) for (const e of l.mix) for (const t of [1, 3]) out.set(p.id + e[0] + e[1] + t, [p.id, e[0], e[1], t, e[4] || null]); return [...out.values()]; });
+    await page.evaluate(s => window.__LW.testPlay(s), specs);
+    const wide = new Set();
+    for (let i = 0; i < specs.length; i++) {
+      await page.waitForSelector('.task');
+      const w = await page.evaluate(() => (document.documentElement.scrollWidth > window.innerWidth + 1 ? window.__LW.G.cur.pack + '/' + window.__LW.G.cur.g : ''));
+      if (w) wide.add(w);
+      await page.evaluate(() => { window.__LW.G.done = true; }); await page.keyboard.press('Enter');
+    }
+    T.ok(!wide.size, 'Alle Aufgaben auf Handy-Breite ohne seitliches Scrollen ' + [...wide].join(', '));
+  }
   T.ok(bad.length === 0, 'Wald: alle Dateien laden ' + bad.slice(0, 5).join(' || '));
   await page.context().close();
 

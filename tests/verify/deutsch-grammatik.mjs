@@ -181,6 +181,6 @@ export function verify(t, T, where) {
   if (g === 'wfstreich') { const f = prm.match(/Wortfamilie (\S+)\?/)[1]; T.eq(t.tokens.map((w, i) => (FAMS[f].includes(w) ? -1 : i)).filter(i => i >= 0).join(), t.ans.join(), `${where}: Fremde in ${f}`); }
   if (g === 'wfstamm') { const ws = txt.split(' · '); const inAll = o => ws.every(w => w.toLowerCase().includes(o.replace(/-/g, ''))); T.eq(t.opts.filter(inAll).join(), t.opts[t.ans], `${where}: Wortstamm eindeutig`); }
   if (g === 'wfcloze') { const all = t.seg.filter(x => typeof x === 'string').join(''); const k = Object.keys(CLOZE).find(x => all.includes(x)); T.eq(t.gaps.join('|'), CLOZE[k], `${where}: Lückentext`); }
-  if (g === 'wfbilde') { const k = Object.keys(BILD).filter(x => T_(t.parts[0]).includes(x)).sort((a, b) => b.length - a.length)[0]; T.eq(fields(t)[0].acc[0], BILD[k], `${where}: ${t.parts[0]}`); }
+  if (g === 'wfbilde') { const k = Object.keys(BILD).filter(x => txt.includes(x)).sort((a, b) => b.length - a.length)[0]; T.eq(fields(t)[0].acc[0], BILD[k], `${where}: ${txt}`); }
   if (g === 'wfart') { const w = prm.match(/ist (\S+)\?/)[1]; const k = Object.keys(WART).find(x => WART[x].includes(w)); T.eq(t.opts[t.ans], { N: 'Nomen', V: 'Verb', A: 'Adjektiv' }[k], `${where}: Wortart ${w}`); }
 }
