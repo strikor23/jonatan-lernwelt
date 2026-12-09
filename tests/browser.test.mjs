@@ -48,6 +48,7 @@ async function solve(page, t, how) {
     if (kb) { await page.focus('#line'); await page.keyboard.press('Home'); for (let i = 0; i < Math.floor(t.ans / t.major); i++) await page.keyboard.press('Shift+ArrowRight'); for (let i = 0; i < t.ans % t.major; i++) await page.keyboard.press('ArrowRight'); }
     else { const b = await page.locator('#line svg').boundingBox(); await page.mouse.click(b.x + (30 + t.ans * 800 / t.ticks) / 860 * b.width, b.y + b.height * 0.5); }
   } else if (t.kind === 'mark') { for (const a of t.ans) await page.click(`.mk[data-i="${a}"]`); }
+  else if (t.kind === 'split') { for (const a of t.ans) await page.click(`.sg[data-i="${a}"]`); }
   else if (t.kind === 'steps') {
     let off = 0;
     for (let s = 0; s < t.stages.length; s++) {
@@ -350,6 +351,19 @@ try {
   T.ok(await noSideScroll(), 'Waldkarte: kein seitliches Scrollen auf schmalem Bildschirm');
   await page.click('.w-panel [data-act="lvl"]'); await page.keyboard.press('Enter'); await page.waitForSelector('.task');
   T.ok(await noSideScroll(), 'Aufgabe: kein seitliches Scrollen auf schmalem Bildschirm');
+  // Jede Aufgabenvorlage aller Pakete einmal auf Handy-Breite: nichts ragt über den Rand
+  {
+    const specs = await page.evaluate(() => { const out = new Map(); for (const p of window.__LW.PACKS) for (const s of p.sections) for (const l of s.lv) for (const e of l.mix) for (const t of [1, 3]) out.set(p.id + e[0] + e[1] + t, [p.id, e[0], e[1], t, e[4] || null]); return [...out.values()]; });
+    await page.evaluate(s => window.__LW.testPlay(s), specs);
+    const wide = new Set();
+    for (let i = 0; i < specs.length; i++) {
+      await page.waitForSelector('.task');
+      const w = await page.evaluate(() => (document.documentElement.scrollWidth > window.innerWidth + 1 ? window.__LW.G.cur.pack + '/' + window.__LW.G.cur.g : ''));
+      if (w) wide.add(w);
+      await page.evaluate(() => { window.__LW.G.done = true; }); await page.keyboard.press('Enter');
+    }
+    T.ok(!wide.size, 'Alle Aufgaben auf Handy-Breite ohne seitliches Scrollen ' + [...wide].join(', '));
+  }
   T.ok(bad.length === 0, 'Wald: alle Dateien laden ' + bad.slice(0, 5).join(' || '));
   await page.context().close();
 
@@ -367,6 +381,10 @@ try {
     // Waldkarte: Mondsee ist offen und führt zum Kapitel
     await vp.click('[data-act="map"]'); await vp.waitForSelector('.w-map');
     T.ok(await vp.$('.w-pin[data-act="isle"][data-s="englisch"]'), 'Englisch: Mondsee ist auf der Karte offen');
+    T.ok(await vp.$('.w-pin[data-act="isle"][data-s="deutsch"]'), 'Deutsch: Farntal der Wörter ist auf der Karte offen');
+    await vp.click('[data-act="isle"][data-s="deutsch"]'); await vp.click('[data-act="pack"]');
+    T.ok(await vp.waitForSelector('text=Grammatik-Probe', { timeout: 3000 }).catch(() => null) && await vp.$('text=Knobelstufe'), 'Deutsch: Kapitel „Grammatik-Probe“ mit Knobelstufe');
+    await vp.evaluate(() => window.__LW.home()); await vp.click('[data-act="map"]'); await vp.waitForSelector('.w-map');
     await vp.click('[data-act="isle"][data-s="englisch"]'); await vp.click('[data-act="pack"]');
     T.ok(await vp.waitForSelector('text=Hobbies and sports', { timeout: 3000 }).catch(() => null), 'Englisch: Kapitel „Hobbies and sports“');
     await vp.evaluate(() => window.__LW.home());
@@ -374,6 +392,8 @@ try {
     await vp.evaluate(() => window.__LW.training()); await vp.waitForSelector('.exam');
     const etxt = await vp.$$eval('.exam', l => l.map(e => e.textContent).find(t => /Hobbies and sports/.test(t)) || '');
     T.ok(/Hobbies and sports/.test(etxt) && /Knapp/.test(etxt), 'Englisch-Test steht im Lernplan, Crashkurs-Hinweis bei 2 Tagen');
+    const dtxt = await vp.$$eval('.exam', l => l.map(e => e.textContent).find(t => /Deutsch-Arbeit/.test(t)) || '');
+    T.ok(/Grammatik/.test(dtxt) && /Lektion/.test(dtxt), 'Deutsch-Arbeit steht mit Lektionen im Lernplan');
     await vp.click('.exam:has-text("Hobbies and sports") [data-act="examgo"] >> nth=0');
     const g0 = await G(vp); if (g0.mode === 'story') await vp.keyboard.press('Enter');
     const lr = await playUntilEnd(vp, { wrong: true });

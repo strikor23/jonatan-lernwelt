@@ -50,6 +50,10 @@ function structural(t, where) {
     T.ok(t.ans.length >= 1 && t.ans.every(i => i >= 0 && i < t.tokens.length), `${where}: Markier-Lösung außerhalb`);
     T.ok(new Set(t.tokens).size === t.tokens.length, `${where}: doppelte Zeilen`);
   }
+  if (t.kind === 'split') {
+    T.ok(t.words.length >= 2 && t.ans.length >= 1 && t.ans.every(i => Number.isInteger(i) && i >= 0 && i < t.words.length - 1), `${where}: Trennstriche außerhalb`);
+    T.ok(new Set(t.ans).size === t.ans.length, `${where}: doppelte Trennstriche`);
+  }
   if (t.kind === 'line') T.ok(Number.isInteger(t.ans) && t.ans > 0 && t.ans < t.ticks, `${where}: Zielstrich außerhalb (${t.ans}/${t.ticks})`);
   // Lösungsweg passt zur Lösung: jede Lösungszahl kommt im Lösungsweg vor
   if (t.kind === 'fill' || t.kind === 'steps') {

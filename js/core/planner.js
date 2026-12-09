@@ -210,7 +210,7 @@ export function examPath(S, packs, exam) {
       if (!secs.includes(s.id)) return;
       const f = focusOf(S, pid, s.id);
       s.lv.forEach((l, li) => {
-        const knobel = li === s.lv.length - 1 && s.lv.length > 2;
+        const knobel = l.knobel != null ? !!l.knobel : li === s.lv.length - 1 && s.lv.length > 2;
         steps.push({ type: 'lesson', pack: pid, si, li, name: `${s.name}: ${l.name}`, done: !!(ps.lv[levelKey(si, li)] || {}).done, optional: knobel && f === 'stark', knobel, sec: s.id });
       });
       if (f === 'schwach') steps.push({ type: 'deep', pack: pid, sec: s.id, name: `Vertiefung: ${s.name}`, done: false });
@@ -233,9 +233,16 @@ export function examPlan(S, packs, exam, now = Date.now()) {
   if (!slots.length && todo.length) {
     // Weniger als 4 Tage und noch Lektionen offen: Crashkurs ohne Knobelstufe, Generalprobe bleibt am Vortag
     crash = true;
-    if (dLeft >= 2) { todo = todo.filter(s => !s.knobel); slots = [dLeft, dLeft - 1].filter(d => d >= 2); }
+    if (dLeft >= 2) { todo = todo.filter(s => !s.knobel); slots = [dLeft, dLeft - 1].filter(d => d >= 2); if (slots.length === 1 && todo.length > 4) slots.push(1); }   // 2 Tage vorher und viel Stoff: auf beide Tage verteilen
     else if (dLeft === 1) { todo = todo.filter(s => s.li === 0); slots = [1]; }   // Vortag: nur die Grundlagen
     else todo = [];                                                               // am Tag selbst nichts Neues
+  }
+  // Knapp eine Woche und mehr als 4 Lektionen pro Tag: Lektionen bis 2 Tage vorher verteilen,
+  // erst alle Grundlagen, dann die Knobelstufen; die Generalprobe bleibt am Vortag.
+  let spread = false;
+  if (!crash && dLeft >= 3 && dLeft <= 7 && todo.length > 4 * slots.length) {
+    spread = true; slots = []; for (let d = dLeft; d >= 2; d--) slots.push(d);
+    todo = [...todo.filter(s => !s.knobel), ...todo.filter(s => s.knobel)];
   }
   // Früh dran: nur jeden zweiten Tag eine Lektion
   const useDays = slots.filter((d, i) => i % (dLeft > 14 ? 2 : 1) === 0);
@@ -252,7 +259,8 @@ export function examPlan(S, packs, exam, now = Date.now()) {
     if (hasStuff) {
       if (L) for (const s of L) items.push({ type: 'lesson', pack: s.pack, si: s.si, li: s.li, label: 'Lektion ' + s.name });
       if (d === deepDay) for (const s of deep) items.push({ type: 'deep', pack: s.pack, sec: s.sec, label: s.name + ' (von euch als Schwäche markiert)' });
-      if (!(crash && L)) {
+      if (spread && L && d <= 3) items.push({ type: 'care', label: 'Sorgfalts-Runde: Fehler finden, Kontroll-Blick' });
+      else if (!(crash && L)) {
         if (d >= 4 && d < dLeft && d <= 14) items.push(L ? { type: 'mix', n: 6, label: 'Kurz wiederholen, was schon dran war (gemischt)' } : { type: 'mix', n: 8, label: 'Gemischtes Training aus allen Themen der Arbeit' });
         if (d === 5 && !(lastLesson != null && lastLesson <= 5)) items.push({ type: 'boss', label: 'Erste Probe-Arbeit: Wo stehe ich?' });
         if (d === 2) items.push({ type: 'boss', label: 'Probe-Arbeit Nr. 2' });

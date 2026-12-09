@@ -108,6 +108,15 @@
 [data-world=wald] :is(.mk.no,.gap.bad){background:#24110d;border-color:var(--coral)}
 [data-world=wald] .gap.good{background:#0c2416;border-color:var(--emerald)}
 [data-world=wald] :is(.ck.sel,.gap.target){outline:3px solid var(--ember)}
+[data-world=wald] .split{font-family:var(--f-body)}
+[data-world=wald] .bub{background:#09110d;border-color:var(--ember)}
+[data-world=wald] .bub::after{border-top-color:var(--ember)}
+[data-world=wald] :is(.satz u,.gapl){text-decoration-color:var(--ember);border-color:var(--ember);color:var(--gold)}
+[data-world=wald] .sg:hover{border-color:var(--ember)}
+[data-world=wald] .sg i{color:var(--ember)}
+[data-world=wald] .sg.yes i{color:var(--emerald)}
+[data-world=wald] .sg.no::after{color:var(--coral)}
+[data-world=wald] .sg.yes.on::after{color:var(--emerald)}
 [data-world=wald] .slots{border:2px dashed var(--ln);background:rgba(9,17,13,.5)}
 [data-world=wald] .mv{background:var(--emerald);color:var(--inkk)}
 [data-world=wald] :is(.tbl th,.tbl td,.pt th,.pt td){border-width:1px;border-color:var(--ln)}
