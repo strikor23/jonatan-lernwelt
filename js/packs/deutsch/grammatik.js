@@ -680,7 +680,7 @@ export const PACK = {
   short: 'Grammatik',
   sub: 'Satzarten · wörtliche Rede · Satzglieder · Subjekt und Prädikat · Zeit und Ort · Verben · b/p d/t g/k · Wortfamilien',
   villain: 'Dornen-Wirrwarr',
-  prolog: 'Im Farntal der Wörter ist alles durcheinander. Sätze liegen zerbrochen zwischen den Farnen, Satzzeichen sind verschwunden, und Paul der Patzer-Pinguin schreibt fröhlich Hunt statt Hund. Die Eule landet auf einem Stein. „{hero}, in drei Tagen kommt die Prüfung. Bring die Sätze wieder in Ordnung. Glied für Glied.“',
+  prolog: 'Im Farntal der Wörter ist alles durcheinander. Sätze liegen zerbrochen zwischen den Farnen, Satzzeichen sind verschwunden, und Paul der Patzer-Pinguin schreibt fröhlich Hunt statt Hund. Die Eule landet auf einem Stein. „{hero}, bald kommt die Prüfung. Bring die Sätze wieder in Ordnung. Glied für Glied.“',
   make, answerText,
   skillName: k => GN[k.split(':')[0]] || k,
   care: [['redepaul', 'rede', 2], ['paul', 'verl', 2], ['umfalsch', 'glieder', 3], ['paulfix', 'verl', 2], ['redepaul', 'rede', 1]],

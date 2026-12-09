@@ -237,6 +237,13 @@ export function examPlan(S, packs, exam, now = Date.now()) {
     else if (dLeft === 1) { todo = todo.filter(s => s.li === 0); slots = [1]; }   // Vortag: nur die Grundlagen
     else todo = [];                                                               // am Tag selbst nichts Neues
   }
+  // Knapp eine Woche und mehr als 4 Lektionen pro Tag: Lektionen bis 2 Tage vorher verteilen,
+  // erst alle Grundlagen, dann die Knobelstufen; die Generalprobe bleibt am Vortag.
+  let spread = false;
+  if (!crash && dLeft >= 3 && dLeft <= 7 && todo.length > 4 * slots.length) {
+    spread = true; slots = []; for (let d = dLeft; d >= 2; d--) slots.push(d);
+    todo = [...todo.filter(s => !s.knobel), ...todo.filter(s => s.knobel)];
+  }
   // Früh dran: nur jeden zweiten Tag eine Lektion
   const useDays = slots.filter((d, i) => i % (dLeft > 14 ? 2 : 1) === 0);
   const per = Math.max(1, Math.ceil(todo.length / Math.max(1, useDays.length)));
@@ -252,7 +259,8 @@ export function examPlan(S, packs, exam, now = Date.now()) {
     if (hasStuff) {
       if (L) for (const s of L) items.push({ type: 'lesson', pack: s.pack, si: s.si, li: s.li, label: 'Lektion ' + s.name });
       if (d === deepDay) for (const s of deep) items.push({ type: 'deep', pack: s.pack, sec: s.sec, label: s.name + ' (von euch als Schwäche markiert)' });
-      if (!(crash && L)) {
+      if (spread && L && d <= 3) items.push({ type: 'care', label: 'Sorgfalts-Runde: Fehler finden, Kontroll-Blick' });
+      else if (!(crash && L)) {
         if (d >= 4 && d < dLeft && d <= 14) items.push(L ? { type: 'mix', n: 6, label: 'Kurz wiederholen, was schon dran war (gemischt)' } : { type: 'mix', n: 8, label: 'Gemischtes Training aus allen Themen der Arbeit' });
         if (d === 5 && !(lastLesson != null && lastLesson <= 5)) items.push({ type: 'boss', label: 'Erste Probe-Arbeit: Wo stehe ich?' });
         if (d === 2) items.push({ type: 'boss', label: 'Probe-Arbeit Nr. 2' });

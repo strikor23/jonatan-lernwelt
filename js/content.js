@@ -9,7 +9,7 @@ export const PACKS = [zahlen, grammatik, hobbies];
 // Anstehende Tests und Arbeiten (steuern den Arbeits-Countdown). Datum JJJJ-MM-TT.
 export const EXAMS = [
   { id: 'en-test-2026-12-10', kind: 'test', subject: 'englisch', date: '2026-12-10', title: 'Englisch-Test: Hobbies and sports', packs: ['englisch-hobbies'] },
-  { id: 'de-arbeit-2026-12-11', kind: 'arbeit', subject: 'deutsch', date: '2026-12-11', title: 'Deutsch-Arbeit: Grammatik', packs: ['deutsch-grammatik'] },
+  { id: 'de-arbeit-2026-12-14', kind: 'arbeit', subject: 'deutsch', date: '2026-12-14', title: 'Deutsch-Arbeit: Grammatik', packs: ['deutsch-grammatik'] },
 ];
 
 // Vokabellisten (Dauertraining). Die Wörter stammen aus dem Schulbuch und liegen deshalb nur

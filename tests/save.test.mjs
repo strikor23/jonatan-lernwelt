@@ -133,6 +133,16 @@ const nl = q8.rounds.find(r => r.id === 'new'); T.ok(nl && nl.level[1] === 1, 'T
 s.packs['mathe-groessen'] = { lv: { '1-0': { done: 1 }, '1-1': { done: 1 } }, boss: { best: null, wins: 0, tries: 0 } };
 pl = P.examPlan(s, PACKS, ex, now); T.eq(pl.progress.done, 2, 'Lernpfad: erledigte Lektionen werden gezählt');
 T.ok(!pl.days.some(d => d.items.some(i => i.type === 'lesson' && i.si === 1 && i.li < 2)), 'Lernplan: erledigte Lektionen fallen raus');
+// Knapp eine Woche, viel Stoff: Lektionen bis 2 Tage vorher, erst Grundlagen, dann Knobel, Generalprobe am Vortag
+{
+  const gp = APP_PACKS.find(p => p.id === 'deutsch-grammatik');
+  const ge = { id: 'g', date: '2026-12-14', subject: 'deutsch', title: 'Deutsch', packs: [gp.id] };
+  const gpl = P.examPlan(blank(), APP_PACKS, ge, new Date(2026, 11, 9, 15).getTime());
+  const per = gpl.days.map(d => d.items.filter(i => i.type === 'lesson'));
+  T.ok(!gpl.crash && per.every(l => l.length <= 4) && per.reduce((a, l) => a + l.length, 0) === 16, 'Eine Woche vorher: höchstens 4 Lektionen pro Tag, alle 16 verteilt');
+  T.ok(per[0].length && per[0].every(i => !gp.sections[i.si].lv[i.li].knobel) && per[3].every(i => gp.sections[i.si].lv[i.li].knobel), 'erst Grundlagen, dann Knobelstufen');
+  T.ok(gpl.days[4].items.some(i => i.type === 'boss') && !per[4].length && gpl.days[5].items.every(i => i.type === 'warm'), 'Vortag Generalprobe ohne Lektionen, Tag selbst nur aufwärmen');
+}
 // Knapp dran: Crashkurs ohne Knobelstufe, Vortag nur Grundlagen, Tag selbst nichts Neues
 const nowLate = new Date(2026, 11, 9, 15).getTime(); s.packs = {};
 pl = P.examPlan(s, PACKS, ex, nowLate); T.ok(pl.crash && pl.days[0].items.filter(i => i.type === 'lesson').every(i => i.li < 2), '2 Tage vorher: Crashkurs ohne Knobelstufe');
