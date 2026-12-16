@@ -329,3 +329,20 @@ textarea.field{width:100%;font:inherit;font-size:16px;min-height:3.5em;margin-to
 .hobl{columns:2;list-style:none;padding:0;line-height:1.9}
 .hobl .pic{font-size:26px}
 .match.pics .mi>span:first-child{font-size:40px;line-height:1}
+/* Körper und Körpernetze (mathe-strahl-koerper) */
+.kfig{display:flex;justify-content:center;margin:14px 0 4px}
+.kfig svg{width:min(100%,340px);height:auto;max-height:260px}
+svg.kb,svg.net{color:var(--ink);display:block}
+svg.net .nl{font-family:var(--f-body);fill:#14181c}
+.mk svg.net,.mc svg.net{max-width:100%;height:auto}
+.mk:has(svg.net){padding:10px;display:inline-flex;align-items:center;justify-content:center}
+.mc:has(svg.net){display:flex;justify-content:center;align-items:center}
+.mv svg.net{height:44px;width:auto;vertical-align:middle}
+.tbl.col th,.tbl.col td{min-width:2.2ch;padding:6px 8px}
+.tbl.col .op{border:0;background:none}
+.tbl.col .inp{width:2.6ch!important;padding-inline:2px}
+.tbl.col tr.ue td{font-size:14px;border-bottom:0}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:8px}
+.kgrid svg{width:100%;height:auto;max-height:110px}
+.kgrid p{margin:6px 0 0;font-size:14px;text-align:center}
+@media(max-width:600px){.tbl th,.tbl td{padding:6px 5px}.tbl .inp{width:6.2ch!important}.tbl.col .inp{width:2.6ch!important}}

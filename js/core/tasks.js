@@ -38,7 +38,7 @@ export function renderBody(t, st, boss) {
   if (t.say) inner += `<div class="row" style="margin-top:4px"><button class="btn say" data-act="say" aria-label="Vorlesen">🔊</button><button class="linkbtn" data-act="sayshow">Kein Ton? Text zeigen</button><span id="saytxt" class="mut"></span></div>`;
   if (t.kind === 'fill') {
     if (t.table) {
-      inner += `<div class="scroll"><table class="tbl"><thead><tr>${t.table.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.table.rows.map(r => `<tr>${r.map(c => c.f != null ? `<td>${fieldInput(Object.assign({}, t.parts[c.f], { suf: '' }), c.f)}</td>` : `<td>${c.txt}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      inner += `<div class="scroll"><table class="tbl${t.table.cls ? ' ' + t.table.cls : ''}"><thead><tr>${t.table.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.table.rows.map(r => `<tr>${r.map(c => c.f != null ? `<td>${fieldInput(Object.assign({}, t.parts[c.f], { suf: '' }), c.f)}</td>` : `<td>${c.txt}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     } else inner += partsHTML(t.parts);
   } else if (t.kind === 'choice') {
     inner += `<div class="opts${t.sym ? ' sym' : ''}">` + t.opts.map((o, i) => `<button class="opt" data-act="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${o}</span></button>`).join('') + `</div>`;
